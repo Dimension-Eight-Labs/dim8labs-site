@@ -10,8 +10,10 @@
  * labels. Platform claims are limited to what the site already established
  * (Web/PWA available; native iOS/Android planned).
  *
- * playHref values must stay exactly as published. Model 8 Pinball and
- * Mem Block 8 are independently hosted PWAs (AGENTS.md: protected paths).
+ * playHref values are the published live URLs: all three PWAs are GitHub
+ * Pages project sites under https://dimension-eight-labs.github.io/. This
+ * site must still never generate /model8-pinball/ or /mem-block-8/
+ * (AGENTS.md: protected paths).
  */
 
 export interface ProductShot {
@@ -70,8 +72,8 @@ export const products: Product[] = [
     ],
     platforms: standardPlatforms,
     detailHref: "/apps/solitaire/",
-    playHref: "https://rhaag71.github.io/klondike/",
-    sourceHref: "https://github.com/rhaag71/klondike",
+    playHref: "https://dimension-eight-labs.github.io/klondike/",
+    sourceHref: "https://github.com/Dimension-Eight-Labs/klondike",
     cardImage: { src: "/images/mobile-apps/solitaire-klondike/dim8-theme-dark.JPEG", width: 1170, height: 2124 },
     screenshots: [
       {
@@ -104,7 +106,7 @@ export const products: Product[] = [
     ],
     platforms: standardPlatforms,
     detailHref: "/apps/model-8-pinball/",
-    playHref: "https://dim8labs.com/model8-pinball/",
+    playHref: "https://dimension-eight-labs.github.io/model8-pinball/",
     sourceHref: "https://github.com/Dimension-Eight-Labs/model8-pinball",
     cardImage: { src: "/images/mobile-apps/model-8-pinball/model-8-pinball-startScreen.jpg", width: 1170, height: 2391 },
     screenshots: [
@@ -140,7 +142,7 @@ export const products: Product[] = [
     ],
     platforms: standardPlatforms,
     detailHref: "/apps/mem-block-8/",
-    playHref: "https://dim8labs.com/mem-block-8/",
+    playHref: "https://dimension-eight-labs.github.io/mem-block-8/",
     sourceHref: "https://github.com/Dimension-Eight-Labs/mem-block-8",
     // Start screen, cropped to its title block for the Home card.
     cardImage: {

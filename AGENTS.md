@@ -119,37 +119,38 @@ Output: `dist/`. Contact Worker tests (separate, no network):
 
 ## Protected independent PWA deployments
 
-The main site does **not** own the live PWA application routes:
+The three PWAs live in separate repositories and are hosted independently as
+GitHub Pages project sites under `dimension-eight-labs.github.io` (since
+2026-11-12; they were previously reached at `rhaag71.github.io/klondike/`,
+`dim8labs.com/model8-pinball/` and `dim8labs.com/mem-block-8/`). Their live
+URLs are listed under Products below and come from `src/data/products.ts`.
 
-- `/model8-pinball/` — Model 8 Pinball (repo `Dimension-Eight-Labs/model8-pinball`)
-- `/mem-block-8/` — Mem Block 8 (repo `Dimension-Eight-Labs/mem-block-8`)
-
-These apps live in separate repositories and must stay independently hosted.
+This site still does **not** own the legacy paths `/model8-pinball/` and
+`/mem-block-8/`:
 
 - Never generate Astro pages, files, or directories at these paths.
 - Never redirect them to `/apps/*` (or future `/products/*`) detail pages.
-- Never change their **Play Now** URLs (`https://dim8labs.com/model8-pinball/`,
-  `https://dim8labs.com/mem-block-8/`).
 - Do not add catch-all rewrites/fallbacks that could capture these prefixes.
-- Any Amplify or DNS migration must explicitly preserve these routes **before**
-  production cutover. See `docs/ARCHITECTURE.md` → Hosting.
+- Never change the Play Now URLs without Rob's instruction; link to the
+  live PWA, never to a path on this site.
 
 Note the app *detail* pages use different slugs (`/apps/model-8-pinball/`,
 `/apps/mem-block-8/`) — those are Astro pages and are fine.
 
 `scripts/validate-static-output.mjs` fails the build if `dist/` or the sitemap
-contains either protected path. Keep that check; extend the list if more
-independently hosted paths are added.
+contains either protected path, or if any page links to a retired PWA URL.
+Keep those checks; extend the lists if more independently hosted paths are
+added.
 
 ## Products
 
 Current real products (all Web/PWA available; native iOS/Android planned):
 
-| Product | Detail page | Play Now |
-| --- | --- | --- |
-| DIM8 Solitaire: Klondike | `/apps/solitaire/` | `https://rhaag71.github.io/klondike/` |
-| Model 8 Pinball | `/apps/model-8-pinball/` | `https://dim8labs.com/model8-pinball/` |
-| Mem Block 8 | `/apps/mem-block-8/` | `https://dim8labs.com/mem-block-8/` |
+| Product | Detail page (this site) | Play Now (live PWA) | Source repo |
+| --- | --- | --- | --- |
+| DIM8 Solitaire: Klondike | `/apps/solitaire/` | `https://dimension-eight-labs.github.io/klondike/` | `github.com/Dimension-Eight-Labs/klondike` |
+| Model 8 Pinball | `/apps/model-8-pinball/` | `https://dimension-eight-labs.github.io/model8-pinball/` | `github.com/Dimension-Eight-Labs/model8-pinball` |
+| Mem Block 8 | `/apps/mem-block-8/` | `https://dimension-eight-labs.github.io/mem-block-8/` | `github.com/Dimension-Eight-Labs/mem-block-8` |
 
 - Listing data lives in `src/data/products.ts` (and Work entries in
   `src/data/work.ts`); Home and the listing pages consume it. Edit there,
@@ -209,10 +210,11 @@ Before editing, run `git status --short` and `git diff --stat`, and preserve
 pre-existing work.
 
 Branches (2026-11-12): `production` holds the Astro site and deploys to AWS
-Amplify on push. `main` holds the legacy site that GitHub Pages serves at
-`dim8labs.com`, and its Pages custom domain is what keeps `/model8-pinball/`
-and `/mem-block-8/` live. Never merge into `main`, remove its `CNAME`, or
-disable Pages before the domain cutover; see `docs/ARCHITECTURE.md` → Hosting.
+Amplify on push. `main` holds the legacy hand-written site; GitHub Pages
+still builds it at `dimension-eight-labs.github.io` (no custom domain). The
+PWAs do not depend on `main` or on `dim8labs.com`. Do not merge into `main`
+or change Pages settings without Rob's instruction; see
+`docs/ARCHITECTURE.md` → Hosting.
 
 ## Validation before claiming done
 

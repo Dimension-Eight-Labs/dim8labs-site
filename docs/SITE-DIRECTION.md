@@ -101,8 +101,9 @@ on Home, and the header logo links to `/` without replaying the intro.
   - **Model 8 Pinball**
   - **Mem Block 8**
 - Keep their live Play Now links, source links, and existing technical/product
-  content. Model 8 Pinball and Mem Block 8 play at independently hosted paths
-  (`/model8-pinball/`, `/mem-block-8/`) that this site must never take over.
+  content. All three play as independently hosted GitHub Pages PWAs under
+  `dimension-eight-labs.github.io`; this site must never generate the legacy
+  `/model8-pinball/` or `/mem-block-8/` paths.
 - Describe Mem Block 8 on its own terms; never compare it to Tetris or other
   commercial games.
 - "No ads. No accounts. No tracking." is an existing product principle worth
@@ -180,8 +181,8 @@ the same change as the move. No redesign pass may silently break an existing
 URL. The redirect mechanism depends on hosting (see open questions) and must be
 tested; the build validator's required-route list must be updated alongside.
 
-The independently hosted `/model8-pinball/` and `/mem-block-8/` are not part of
-any migration and must not be redirected.
+The legacy `/model8-pinball/` and `/mem-block-8/` paths are not part of any
+route migration and must not be redirected to detail pages.
 
 ## Phased redesign plan
 
@@ -289,10 +290,10 @@ The brief remains design input. These assumptions in it are superseded:
 
 The current site deploys to AWS Amplify (`dim8labs-site`, `us-east-1`)
 from the GitHub branch `production` on every push, at
-`https://production.d11qruc2e34e5d.amplifyapp.com/`. `main` and GitHub
-Pages still serve `dim8labs.com`, and production DNS is unchanged. Attaching `dim8labs.com` remains
-blocked on preserving the independently hosted PWA routes
-(`/model8-pinball/`, `/mem-block-8/`); see `docs/ARCHITECTURE.md` → Hosting.
+`https://production.d11qruc2e34e5d.amplifyapp.com/`. The PWAs moved to
+GitHub Pages project sites under `dimension-eight-labs.github.io`
+(2026-11-12), which removes the PWA-routing blocker. Attaching
+`dim8labs.com` to Amplify is Rob's step; see `docs/ARCHITECTURE.md` → Hosting.
 
 ## Open decisions before hosting cutover
 

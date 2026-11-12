@@ -23,9 +23,10 @@ Description: >-
 #     is owned here; change it through this template, not the console.
 #
 # Deliberately absent
-#   - AWS::Amplify::Domain: attaching dim8labs.com is blocked until the
-#     independently hosted PWA paths (/model8-pinball/, /mem-block-8/) have a
-#     tested routing arrangement (AGENTS.md -> Protected PWA deployments).
+#   - AWS::Amplify::Domain: attaching dim8labs.com is Rob's cutover step.
+#     The PWAs no longer live under dim8labs.com (they are GitHub Pages
+#     project sites under dimension-eight-labs.github.io), but this site
+#     still must not claim /model8-pinball/ or /mem-block-8/ (AGENTS.md).
 #   - SPA fallback / catch-all rewrites to /index.html: this is a static
 #     multi-page site, and a catch-all could capture the protected PWA paths.
 #     The single rule below only serves 404.html, with a real 404 status, for

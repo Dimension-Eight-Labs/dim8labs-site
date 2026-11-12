@@ -1,4 +1,4 @@
-import { access, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const protectedPaths = ["model8-pinball", "mem-block-8"];
@@ -73,9 +73,9 @@ if (sitemapUrls.some((url) => url.includes("/portfolio/projects/placeholder/")))
 // must exist, products must keep their published Play Now / Source URLs,
 // and public product pages must not show development-state labels.
 const productDetails = {
-  "apps/solitaire": ["https://rhaag71.github.io/klondike/", "https://github.com/rhaag71/klondike"],
-  "apps/model-8-pinball": ["https://dim8labs.com/model8-pinball/", "https://github.com/Dimension-Eight-Labs/model8-pinball"],
-  "apps/mem-block-8": ["https://dim8labs.com/mem-block-8/", "https://github.com/Dimension-Eight-Labs/mem-block-8"],
+  "apps/solitaire": ["https://dimension-eight-labs.github.io/klondike/", "https://github.com/Dimension-Eight-Labs/klondike"],
+  "apps/model-8-pinball": ["https://dimension-eight-labs.github.io/model8-pinball/", "https://github.com/Dimension-Eight-Labs/model8-pinball"],
+  "apps/mem-block-8": ["https://dimension-eight-labs.github.io/mem-block-8/", "https://github.com/Dimension-Eight-Labs/mem-block-8"],
 };
 for (const [path, urls] of Object.entries(productDetails)) {
   const html = await readFile(resolve("dist", path, "index.html"), "utf8");
@@ -86,6 +86,21 @@ for (const [path, urls] of Object.entries(productDetails)) {
     throw new Error(`/${path}/ shows a development-state label.`);
   }
 }
+// The PWAs moved to GitHub Pages project sites under
+// dimension-eight-labs.github.io (2026-11-12). No generated HTML may link
+// to their retired live URLs.
+const retiredPlayUrls = [
+  "rhaag71.github.io/klondike",
+  "dim8labs.com/model8-pinball",
+  "dim8labs.com/mem-block-8",
+];
+const htmlFiles = (await readdir("dist", { recursive: true })).filter((file) => file.endsWith(".html"));
+for (const file of htmlFiles) {
+  const html = await readFile(resolve("dist", file), "utf8");
+  const stale = retiredPlayUrls.find((url) => html.includes(url));
+  if (stale) throw new Error(`dist/${file} links to retired PWA URL ${stale}`);
+}
+
 const memBlock = await readFile(resolve("dist", "apps/mem-block-8/index.html"), "utf8");
 if (/tetris|tetromino/i.test(memBlock)) throw new Error("Mem Block 8 page compares itself to another game.");
 for (const slug of ["absurdly-accurate-clock", "aac-time-bridge", "bathroom-clock-v2"]) {

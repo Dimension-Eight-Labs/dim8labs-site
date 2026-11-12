@@ -120,26 +120,31 @@ Static files also published: `/images/…` (including
 `/images/interactive-diagrams/*.html`), `/css/…`, `/js/…`, `/robots.txt`,
 `/sitemap-index.xml`, `/sitemap-0.xml`, favicons.
 
-### Independent live PWA routes (NOT owned by this site)
+### Live PWAs (independently hosted, NOT owned by this site)
 
-| Path | App | Source repo |
-| --- | --- | --- |
-| `/model8-pinball/` | Model 8 Pinball | `github.com/Dimension-Eight-Labs/model8-pinball` |
-| `/mem-block-8/` | Mem Block 8 | `github.com/Dimension-Eight-Labs/mem-block-8` |
+All three PWAs are GitHub Pages project sites (build from each repo's `main`
+`/`, no custom domain), confirmed 2026-11-12 from the GitHub Pages API.
+Play Now and the install instructions link to these URLs, which come from
+`src/data/products.ts`:
 
-Astro must never emit these paths; the validator enforces it. Their hosting
-origin, **confirmed 2026-11-12 from the GitHub Pages API:** both repositories
-are GitHub Pages project sites (legacy build from `main` `/`). GitHub
-exposes them as `dim8labs.com/model8-pinball/` and `dim8labs.com/mem-block-8/`
-**only because** `dim8labs.com` is the custom domain of this repository's
-Pages site (organization site, `main` branch). Disabling Pages here,
-removing its custom domain, or moving the root domain off GitHub Pages
-removes that routing and breaks both Play Now URLs.
+| Product | Detail page (this site) | Play Now (live PWA) | Source repo |
+| --- | --- | --- | --- |
+| DIM8 Solitaire: Klondike | `/apps/solitaire/` | `https://dimension-eight-labs.github.io/klondike/` | `github.com/Dimension-Eight-Labs/klondike` |
+| Model 8 Pinball | `/apps/model-8-pinball/` | `https://dimension-eight-labs.github.io/model8-pinball/` | `github.com/Dimension-Eight-Labs/model8-pinball` |
+| Mem Block 8 | `/apps/mem-block-8/` | `https://dimension-eight-labs.github.io/mem-block-8/` | `github.com/Dimension-Eight-Labs/mem-block-8` |
 
-Other external links: Solitaire plays at `https://rhaag71.github.io/klondike/`
-(not under `dim8labs.com`); website examples link to `foodtruck.`, `repair.`,
-`lantern.`, and `ledger.dim8labs.com`; engineering project repos are under
-`github.com/rhaag71/`.
+History: until 2026-11-12, Solitaire played at `rhaag71.github.io/klondike/`
+(the repo has since moved to the organization), and the other two appeared as
+`dim8labs.com/model8-pinball/` and `dim8labs.com/mem-block-8/` only because
+`dim8labs.com` was the custom domain of this repository's Pages site. That
+custom domain has been removed, so those URLs no longer serve the apps.
+
+Astro must still never emit `/model8-pinball/` or `/mem-block-8/`, and no
+page may link to the retired URLs; the validator enforces both.
+
+Other external links: website examples link to `foodtruck.`, `repair.`,
+`lantern.`, and `ledger.dim8labs.com`; the Absurdly Accurate Clock and AAC
+Time Bridge source repos remain under `github.com/rhaag71/`.
 
 ## Intro architecture
 
@@ -257,12 +262,13 @@ required-route list must be updated together with the redirects.
 | Git branch | Serves | Notes |
 | --- | --- | --- |
 | `production` | **The Astro site** → Amplify auto-build → `https://production.d11qruc2e34e5d.amplifyapp.com/` | The normal deployment branch. Push here to deploy |
-| `main` | **Live `dim8labs.com`** through GitHub Pages: the legacy hand-written site, plus the custom domain the two PWA project sites depend on | Frozen until cutover. Do **not** merge `production` into `main`, remove its `CNAME`, or disable Pages before the cutover; that takes `dim8labs.com` and both Play Now URLs offline |
+| `main` | The legacy hand-written site, still built by GitHub Pages at `https://dimension-eight-labs.github.io/` | No longer serves `dim8labs.com` and no longer carries the PWAs. Do not merge `production` into it or change its Pages settings without Rob's instruction |
 
-GitHub Pages settings on this repository (left enabled on purpose): source
-`main` `/` (legacy build), custom domain `dim8labs.com` (verified), HTTPS
-enforced, certificate for `dim8labs.com` and `www.dim8labs.com`. Cloudflare
-DNS points `dim8labs.com` at GitHub Pages. No Pages workflow exists.
+GitHub Pages settings on this repository (observed 2026-11-12): source `main`
+`/` (legacy build), **no custom domain**, HTTPS enforced. The three PWA
+project sites are served under `dimension-eight-labs.github.io` and do not
+depend on a custom domain. At the time of writing, Cloudflare DNS has no
+`dim8labs.com` A record (domain cutover in progress, handled by Rob).
 
 ### AWS Amplify Hosting (production candidate, live on the Amplify domain)
 
@@ -319,24 +325,21 @@ Behavior verified on the Amplify domain:
   site key). That is expected: neither the Turnstile allowlist nor the
   Worker origin rules were changed. End-to-end contact testing happens after
   cutover.
-- No `CNAME` is published (`public/CNAME` was removed on the `production` branch; it stays on `main` for GitHub Pages until cutover).
+- No `CNAME` is published (`public/CNAME` was removed on the `production` branch; `main` dropped its `CNAME` too, on 2026-11-12).
 
-### ⚠ Production cutover is blocked on PWA routing
+### Production cutover
 
-A root deployment of `dim8labs.com` to Amplify would own every path, including
-`/model8-pinball/` and `/mem-block-8/`. Until there is a tested, explicit
-routing arrangement that keeps those paths served by their independent
-deployments, **do not associate `dim8labs.com` with Amplify**.
+The former blocker, PWA routing under `dim8labs.com`, no longer applies: the
+PWAs now live at their own `dimension-eight-labs.github.io` URLs and this site
+links there. Attaching `dim8labs.com` to Amplify is still Rob's step.
 
-Before cutover:
+Before or at cutover:
 
-- Confirm the actual origin of each protected PWA path (see unverified inference above).
-  **This is the blocker for attaching `dim8labs.com` to the Amplify app above.**
-- Choose and test an edge/routing approach that forwards those prefixes to
-  their origins (for example a CDN/edge router in front of both, or a
-  coordinated migration of the PWAs) — this decision is open.
-- Verify deep links, `manifest` scope, service-worker scope/updates, and asset
-  requests for each PWA.
+- Decide what the retired `dim8labs.com/model8-pinball/` and
+  `dim8labs.com/mem-block-8/` URLs should do (old bookmarks and installed
+  PWAs used them). On Amplify they return the site's 404 today. Any redirect
+  must be an explicit, tested rule for those two prefixes only; never a
+  catch-all.
 - Keep the Amplify rules as they are: no SPA-style fallback or catch-all
   rewrite to `/index.html`. Unknown paths returning `404.html` with a real 404
   status was verified on the Amplify domain (2026-11-12).
