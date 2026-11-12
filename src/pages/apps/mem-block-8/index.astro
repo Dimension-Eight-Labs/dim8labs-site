@@ -1,0 +1,57 @@
+---
+/*
+ * Mem Block 8 — product detail (/apps/mem-block-8/).
+ * Header, actions, platform line and screenshots: src/data/products.ts via
+ * ProductDetailLayout. Play Now targets the independently hosted PWA at
+ * https://dim8labs.com/mem-block-8/ (AGENTS.md: protected path).
+ * Mem Block 8 is described entirely on its own terms (AGENTS.md).
+ *
+ * Project facts are drawn from the repository README, DESIGN.md,
+ * ARCHITECTURE.md, ROADMAP.md, and service-worker implementation at
+ * commit 889901ae9be2bb5ec003eb24bdb0e67a5df48f6a.
+ */
+import ProductDetailLayout from "../../../layouts/ProductDetailLayout.astro";
+import DetailSection from "../../../components/detail/DetailSection.astro";
+---
+
+<ProductDetailLayout
+  slug="mem-block-8"
+  description="Mem Block 8 is a cell-based puzzle PWA from DIM8 Labs with memory-bank progression, a register-style HUD, and a vintage-computer visual identity."
+  facts={[
+    { label: "Playfield", value: "12 × 22 memory well; pieces of three, four, and five cells" },
+    { label: "Controls", value: "Touch and keyboard" },
+    { label: "HUD", value: "Every value in hexadecimal, binary, or decimal" },
+    { label: "Offline", value: "App shell cached after the first load; music cached as it is encountered" },
+    { label: "Data", value: "High score and settings in local browser storage; no ads, leaderboards, tracking, or data collection" },
+    { label: "Install", value: "Add to Home Screen from Safari or Chrome", href: "#install" },
+  ]}
+  installIntro="These steps install the current web app. The planned native iOS and Android apps are not yet available."
+  offlineNote="After the app shell is cached, Mem Block 8 supports offline play. Additional music becomes available offline after it has loaded once."
+>
+  <DetailSection id="about-title" eyebrow="The game" title="A memory system you can play">
+    <p>Pieces of three, four, and five cells descend into a 12 × 22 memory well. Complete rows to clear them, progress through memory banks, and earn microchips from multi-row clears. The game is available now as an installable PWA.</p>
+  </DetailSection>
+
+  <DetailSection id="gameplay-title" eyebrow="Gameplay" title="Gameplay and identity">
+    <ul>
+      <li>Memory banks introduce changing piece mixes, speed, and playfield color.</li>
+      <li>Multi-row clears earn microchips that are cashed in when a memory bank is completed.</li>
+      <li>The register-style HUD switches every game value between hexadecimal, binary, and decimal.</li>
+      <li>Touch and keyboard controls share the same abstract action system.</li>
+      <li>Synthesized computer sounds and per-bank music reinforce the vintage-computer setting.</li>
+    </ul>
+  </DetailSection>
+
+  <DetailSection id="engineering-title" eyebrow="Engineering" title="Engineered as a system">
+    <ul>
+      <li>The deterministic game engine is isolated from the DOM, canvas, audio, storage, clocks, and browser randomness, making it directly testable under Node.</li>
+      <li>Game rules and progression remain separate from rendering, input, interface, audio, themes, and persistence; a small bootstrap composes those modules.</li>
+      <li>A fixed-timestep loop keeps simulation updates independent of display frame rate, while the session layer owns screen states and routes events.</li>
+      <li>The project uses native ES modules with no build step, framework, bundler, or runtime dependency, backed by focused tests across its major subsystems.</li>
+    </ul>
+  </DetailSection>
+
+  <DetailSection id="local-title" eyebrow="Privacy" title="Local by design">
+    <p>The high score and settings stay in local browser storage. A versioned, cache-first service worker keeps the app shell available offline after the first load, while additional music is cached as it is encountered. The game uses no ads, leaderboards, tracking, or data collection.</p>
+  </DetailSection>
+</ProductDetailLayout>

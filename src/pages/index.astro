@@ -1,0 +1,316 @@
+---
+/*
+ * Home ("/") — Design Pass 1.
+ *
+ * Home renders here directly; the VFD intro plays as an overlay on top of it.
+ *
+ *   first visit      → intro plays, then fades to reveal Home
+ *   returning visit  → Home immediately (localStorage dim8labs_intro_seen = "1")
+ *   /?intro=1        → intro replays, then Home
+ *   reduced motion   → no change: a first visit still plays the intro (Rob's
+ *                      decision in the pre-deployment polish pass; the intro
+ *                      is part of the experience). Skip Intro is always offered.
+ *   no JavaScript    → Home (the overlay stays [hidden])
+ *
+ * The guard below runs in <head> before any stylesheet so returning visitors
+ * never see the overlay and first-time visitors never see Home flash first.
+ * Animation sequencing lives in public/js/main.js; its styles in
+ * public/css/intro.css. Neither the animation nor its timing changed here.
+ */
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Header from "../components/Header.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import WorkCard from "../components/WorkCard.astro";
+import ProductCard from "../components/ProductCard.astro";
+import StepsRow from "../components/StepsRow.astro";
+import CtaBand from "../components/CtaBand.astro";
+import ContactTrigger from "../components/ContactTrigger.astro";
+import { company } from "../config/site";
+import { caseStudies, conceptBuilds, conceptBuildsHref } from "../data/work";
+import { products } from "../data/products";
+
+const build = [
+  {
+    id: "build-serious",
+    word: "Serious",
+    lead: "Engineering for things that have to work.",
+    items: [
+      "Embedded systems",
+      "Firmware and device software",
+      "Web applications and PWAs",
+      "Proof-of-concept builds",
+      "Production-oriented engineering",
+    ],
+    proof: { label: "AAC Time Bridge →", href: "/portfolio/projects/aac-time-bridge/" },
+  },
+  {
+    id: "build-ridiculous",
+    word: "Ridiculous",
+    lead: "Our own products, experiments, and odd builds, made because they were interesting.",
+    items: [
+      "Vintage-computer games that install as PWAs",
+      "An aquarium clock that sounds an alarm if someone falls asleep on the toilet",
+      "Whatever is on the bench next",
+    ],
+    proof: { label: "Bathroom Clock V2 →", href: "/portfolio/projects/bathroom-clock-v2/" },
+  },
+  {
+    id: "build-seriously",
+    word: "Seriously",
+    lead: "The method behind both.",
+    items: [
+      "Architecture before code",
+      "Documented decisions",
+      "Failure handling and recovery",
+      "Testing and measurement",
+      "Hardening, then shipping",
+    ],
+    proof: { label: "Absurdly Accurate Clock →", href: "/portfolio/projects/absurdly-accurate-clock/" },
+  },
+];
+
+const steps = [
+  {
+    title: "Spec",
+    text: "What it must do, what it must never do, and how we'll know. Interfaces and failure cases come first.",
+  },
+  {
+    title: "Prototype",
+    text: "Prove the risky part early and cheaply, on the bench, with real hardware and real data.",
+  },
+  {
+    title: "Harden",
+    text: "Qualification, watchdogs, bounded retries, recovery paths. Measure behavior instead of assuming it.",
+  },
+  {
+    title: "Ship",
+    text: "Reproducible builds and documentation someone else can maintain.",
+  },
+];
+
+// Shared listing data (also used by the Work and Products pages).
+const [leadStudy, secondStudy] = caseStudies;
+const featuredConcept = conceptBuilds[0];
+
+const capabilities = [
+  { group: "Silicon", items: ["RP2040", "RP2350", "ESP32", "STM32"] },
+  { group: "Languages", items: ["C", "C++", "MicroPython", "JavaScript"] },
+  { group: "Interfaces & timing", items: ["GPS / PPS", "NTP", "SPI", "UART / RS-232"] },
+  { group: "Web", items: ["Astro", "PWAs", "Static sites", "Device WebUIs"] },
+  { group: "Fabrication", items: ["3D printing", "Bench prototyping"] },
+];
+---
+
+<SiteLayout
+  title="DIM8 Labs — Embedded Systems, Firmware, and Software"
+  description="DIM8 Labs is an independent engineering company in Grove City, Ohio, building embedded systems, firmware, and web and mobile software, from proof-of-concept to documented product."
+  bodyClass="shell-page home-page"
+  styles={["/css/home.css", "/css/intro.css"]}
+  scripts={["/js/main.js", "/js/interior.js"]}
+>
+  <script is:inline slot="head">
+    (() => {
+      const storageKey = "dim8labs_intro_seen";
+      const forceIntro = new URLSearchParams(window.location.search).get("intro") === "1";
+      let seen = false;
+
+      try {
+        seen = window.localStorage.getItem(storageKey) === "1";
+      } catch {
+        // Storage can be unavailable in privacy-restricted contexts; treat as a first visit.
+      }
+
+      // First visit or explicit replay. prefers-reduced-motion deliberately does
+      // not suppress the intro (Rob's decision); Skip Intro ends it at any time.
+      const playIntro = forceIntro || !seen;
+
+      window.dim8IntroConfig = { storageKey, forceIntro, playIntro };
+      if (!playIntro) return;
+
+      document.documentElement.classList.add("vfd-intro-pending");
+
+      // If main.js never starts (failed or very slow load), reveal Home rather
+      // than leaving the visitor on a black overlay. main.js clears this timer.
+      window.dim8IntroFallbackTimer = window.setTimeout(() => {
+        window.dim8IntroConfig.playIntro = false;
+        document.documentElement.classList.remove("vfd-intro-pending");
+      }, 2000);
+    })();
+  </script>
+
+  <!-- Intro overlay. Hidden unless the head guard decided to play it. -->
+  <div class="vfd-startup" data-vfd-startup hidden style="--text-reveal-edge: 24%; --cursor-edge: 25%;">
+    <div class="vfd-startup__stage" aria-hidden="true">
+      <div class="vfd-startup__stage-inner">
+        <div class="logo-frame" data-vfd-startup-anchor></div>
+        <p class="vfd-startup__stage-title">Dimension Eight Labs</p>
+        <p class="vfd-startup__stage-tagline">Open source software, firmware, and embedded systems.</p>
+      </div>
+    </div>
+    <div class="vfd-startup__display" aria-hidden="true">
+      <div class="logo-frame vfd-startup__frame">
+        <img class="logo vfd-startup__logo vfd-startup__logo--off" src="/images/dim8-vfd-logo.png" alt="" />
+        <img class="logo vfd-startup__logo vfd-startup__logo--partial-a" src="/images/dim8-vfd-logo.png" alt="" />
+        <img class="logo vfd-startup__logo vfd-startup__logo--partial-b" src="/images/dim8-vfd-logo.png" alt="" />
+        <img class="logo vfd-startup__logo vfd-startup__logo--lit" src="/images/dim8-vfd-logo.png" alt="" />
+        <img class="logo vfd-startup__logo vfd-startup__logo--mark" src="/images/dim8-vfd-logo.png" alt="" />
+        <img class="logo vfd-startup__logo vfd-startup__logo--text" src="/images/dim8-vfd-logo.png" alt="" />
+        <span class="vfd-startup__cursor" aria-hidden="true"></span>
+        <div class="vfd-startup__heaters">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+    <a class="vfd-startup__skip" href="#main-content" data-vfd-startup-skip>SKIP INTRO →</a>
+  </div>
+
+  <a class="dim8-link skip-link" href="#main-content">Skip to content →</a>
+  <Header currentPage="home" />
+
+  <main id="main-content" class="home" tabindex="-1">
+    <!-- 1. Hero — the dark bezel. Compact and content-sized (no viewport minimum). -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__grid container">
+        <div class="hero__copy">
+          <p class="eyebrow">{company.brandName} · Independent engineering · {company.location}</p>
+          <h1 id="hero-title" class="hero__motto">
+            {company.motto.map((line, index) => (
+              <span class:list={["motto-line", { "motto-line--lit": index === company.motto.length - 1 }]} style={`--line: ${index};`}>{line}</span>
+            ))}
+          </h1>
+          <p class="hero__lede">{company.positioning}</p>
+          <div class="hero__actions">
+            <a class="btn" href="/portfolio/">See the work →</a>
+            <ContactTrigger />
+          </div>
+        </div>
+        <div class="hero__mark" aria-hidden="true">
+          <img src="/images/dim8-vfd-logo.png" alt="" width="1254" height="1254" />
+        </div>
+      </div>
+    </section>
+
+    <!--
+      Display field — one continuous lighter surface from What we build through
+      Capabilities, opening below the hero like glass behind a bezel.
+    -->
+    <div class="field">
+      <!-- 2. What we build (rail: heading left, motto columns right) -->
+      <section id="what-we-build" class="field-section" aria-labelledby="build-title">
+        <div class="field-section__inner rail container">
+          <SectionHeading
+            id="build-title"
+            eyebrow="What we build"
+            title="Two kinds of things. One way of building them."
+          />
+          <div class="build__grid">
+            {build.map((item, index) => (
+              <article class:list={["build__item", "reveal", { "build__item--lit": index === build.length - 1 }]} aria-labelledby={item.id}>
+                <p class="build__index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</p>
+                <h3 id={item.id} class="build__word">{item.word}<span>.</span></h3>
+                <p class="build__lead">{item.lead}</p>
+                <ul class="build__list">
+                  {item.items.map((entry) => <li>{entry}</li>)}
+                </ul>
+                <p class="build__proof">
+                  <span class="eyebrow">For example</span>
+                  <a class="dim8-link" href={item.proof.href}>{item.proof.label}</a>
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Featured work (rail) -->
+      <section class="field-section" aria-labelledby="work-title">
+        <div class="field-section__inner rail container">
+          <SectionHeading
+            id="work-title"
+            eyebrow="Featured work"
+            title="Selected work"
+            action={{ href: "/portfolio/", label: "All work →" }}
+          />
+          <div class="work-grid">
+            <WorkCard entry={leadStudy} variant="lead" />
+            <WorkCard entry={secondStudy} />
+            <WorkCard entry={featuredConcept} href={conceptBuildsHref} linkLabel="Concept builds →" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. How we work (stacked: the heading is the process itself) -->
+      <section class="field-section" aria-labelledby="method-title">
+        <div class="field-section__inner container">
+          <SectionHeading
+            id="method-title"
+            eyebrow="How we work"
+            title="Spec → Prototype → Harden → Ship"
+            lede="The same four stages, whether it's a timing appliance or a bathroom clock."
+          />
+          <div class="reveal">
+            <StepsRow label="Engineering process" steps={steps} />
+          </div>
+          <p class="method__note reveal">
+            On the Absurdly Accurate Clock, that meant PPS qualification before trusting time, a hardware watchdog, and a read-only network boundary.
+            <a class="dim8-link" href="/portfolio/projects/absurdly-accurate-clock/">Read the case study →</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- 5. Products / From the lab (stacked: three cards need the full width) -->
+      <section class="field-section" aria-labelledby="products-title">
+        <div class="field-section__inner container">
+          <SectionHeading
+            id="products-title"
+            eyebrow="From the lab"
+            title="Products"
+            lede="Small, focused apps we design, build, and maintain ourselves. All three run in the browser and install as Progressive Web Apps."
+            action={{ href: "/apps/", label: "All products →" }}
+          />
+          <div class="product-grid">
+            {products.map((product) => (
+              <ProductCard
+                title={product.title}
+                summary={product.summary}
+                platform="Web / PWA"
+                status={{ label: "Available", state: "available" }}
+                detailHref={product.detailHref}
+                playHref={product.playHref}
+                image={{ ...product.cardImage, alt: "" }}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Capabilities (rail) -->
+      <section class="field-section" aria-labelledby="capabilities-title">
+        <div class="field-section__inner rail container">
+          <SectionHeading id="capabilities-title" eyebrow="Capabilities" title="In the parts bin" />
+          <dl class="capabilities__list">
+            {capabilities.map((entry) => (
+              <div class="capabilities__group">
+                <dt>{entry.group}</dt>
+                <dd>
+                  <ul>
+                    {entry.items.map((item) => <li>{item}</li>)}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <!-- 7. CTA — back on the black shell, below the field. -->
+    <CtaBand
+      id="cta-title"
+      lines={["Have a serious problem?", "Or a ridiculous one?"]}
+      text="Embedded, firmware, or web. Tell us what it needs to do."
+    />
+  </main>
+</SiteLayout>

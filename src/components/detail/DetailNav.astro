@@ -1,0 +1,52 @@
+---
+/*
+ * Understated previous / next navigation at the foot of a detail page,
+ * derived from the centralized ordering in src/data/work.ts or
+ * src/data/products.ts (no wrap-around: the first item has no "previous").
+ * Optional "Start a project →" for case studies.
+ */
+import ContactTrigger from "../ContactTrigger.astro";
+
+interface Item {
+  slug: string;
+  title: string;
+  href: string;
+}
+
+interface Props {
+  label: string;
+  items: Item[];
+  current: string;
+  kind: string;
+  back: { href: string; label: string };
+  contact?: boolean;
+}
+
+const { label, items, current, kind, back, contact = false } = Astro.props;
+const index = items.findIndex((item) => item.slug === current);
+const previous = index > 0 ? items[index - 1] : undefined;
+const next = index >= 0 && index < items.length - 1 ? items[index + 1] : undefined;
+---
+
+<div class="field-section">
+  <nav class="field-section__inner container detail-nav" aria-label={label}>
+    <div class="detail-nav__pair">
+      {previous ? (
+        <a class="detail-nav__link detail-nav__link--previous" href={previous.href}>
+          <span class="detail-nav__kicker">← Previous {kind}</span>
+          <span class="detail-nav__title">{previous.title}</span>
+        </a>
+      ) : <span class="detail-nav__spacer" aria-hidden="true"></span>}
+      {next ? (
+        <a class="detail-nav__link detail-nav__link--next" href={next.href}>
+          <span class="detail-nav__kicker">Next {kind} →</span>
+          <span class="detail-nav__title">{next.title}</span>
+        </a>
+      ) : <span class="detail-nav__spacer" aria-hidden="true"></span>}
+    </div>
+    <div class="detail-nav__footer">
+      <a class="dim8-link" href={back.href}>← {back.label}</a>
+      {contact && <ContactTrigger variant="secondary" compact />}
+    </div>
+  </nav>
+</div>

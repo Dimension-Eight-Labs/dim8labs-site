@@ -1,0 +1,49 @@
+---
+/*
+ * Products (served at /apps/ until the route migration to /products/).
+ *
+ * Shell page: compact black header → display field with one full-width
+ * panel per product (same orientation for all) → closing CTA band.
+ * Product data comes from src/data/products.ts, shared with Home.
+ */
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Header from "../../components/Header.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import ProductPanel from "../../components/ProductPanel.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { products } from "../../data/products";
+---
+
+<SiteLayout
+  title="Products — DIM8 Labs"
+  description="Products from DIM8 Labs: DIM8 Solitaire: Klondike, Model 8 Pinball, and Mem Block 8, available now as Progressive Web Apps."
+  bodyClass="shell-page"
+  scripts={["/js/interior.js"]}
+>
+  <a class="dim8-link skip-link" href="#main-content">Skip to content →</a>
+  <Header currentPage="apps" />
+  <main id="main-content" tabindex="-1">
+    <PageHeader
+      eyebrow="Products"
+      title="Small, focused apps from the lab."
+      lede="DIM8 Labs designs, builds, and maintains its own software. Each product runs in the browser and installs as a Progressive Web App."
+      meta={[`${products.length} products`, "Web / PWA"]}
+    />
+
+    <div class="field">
+      <section class="field-section" aria-label="Products">
+        <div class="field-section__inner container">
+          <div class="product-panels">
+            {products.map((product) => <ProductPanel product={product} />)}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <CtaBand
+      id="cta-title"
+      lines={["Have a serious problem?", "Or a ridiculous one?"]}
+      text="Embedded, firmware, or web. Tell us what it needs to do."
+    />
+  </main>
+</SiteLayout>

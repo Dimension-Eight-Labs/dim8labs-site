@@ -1,0 +1,30 @@
+---
+/*
+ * Model 8 Pinball — product detail (/apps/model-8-pinball/).
+ * Header, actions, platform line and screenshots: src/data/products.ts via
+ * ProductDetailLayout. Play Now targets the independently hosted PWA at
+ * https://dim8labs.com/model8-pinball/ (AGENTS.md: protected path).
+ * No offline or privacy claims: the product does not document them here.
+ * The section copy uses only facts already in products.ts (features and
+ * screenshot descriptions); nothing beyond them is claimed.
+ */
+import ProductDetailLayout from "../../../layouts/ProductDetailLayout.astro";
+import DetailSection from "../../../components/detail/DetailSection.astro";
+---
+
+<ProductDetailLayout
+  slug="model-8-pinball"
+  description="Model 8 Pinball is a vintage-computer-inspired pinball game from DIM8 Labs, playable in the browser and installable as a Progressive Web App."
+  facts={[
+    { label: "Game", value: "Vintage-computer-inspired pinball" },
+    { label: "Table", value: "Flippers, bumpers, a plunger, and a score display" },
+    { label: "Scores", value: "Local best score on the start screen" },
+    { label: "Install", value: "Add to Home Screen from Safari or Chrome", href: "#install" },
+  ]}
+  installIntro="These steps install the current web app. The planned native iOS and Android apps are not yet available."
+>
+  <DetailSection id="about-title" eyebrow="The game" title="Pinball on the web">
+    <p>A pinball table with a vintage-computer look: flippers, bumpers, a plunger, and a score display, with your best local score waiting on the start screen. Press Boot and play.</p>
+    <p>It runs in the browser and installs as a Progressive Web App. The game is developed in its own repository; <strong>Source</strong> goes there.</p>
+  </DetailSection>
+</ProductDetailLayout>

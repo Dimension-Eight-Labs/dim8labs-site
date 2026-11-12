@@ -1,0 +1,22 @@
+---
+/*
+ * Numbered process row (Spec → Prototype → Harden → Ship). Reused later on
+ * Services. Renders as an ordered list; arrows between steps are decorative.
+ */
+interface Props {
+  label: string;
+  steps: { title: string; text: string }[];
+}
+
+const { label, steps } = Astro.props;
+---
+
+<ol class="steps" aria-label={label}>
+  {steps.map((step, index) => (
+    <li class="steps__item">
+      <span class="steps__index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+      <h3 class="steps__title">{step.title}</h3>
+      <p class="steps__text">{step.text}</p>
+    </li>
+  ))}
+</ol>

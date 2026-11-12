@@ -1,0 +1,28 @@
+---
+/*
+ * Section heading: numbered mono eyebrow, H2 title, optional lede and an
+ * optional right-aligned "→" link. Styles: .section-head in public/css/system.css.
+ */
+interface Props {
+  id: string;
+  index?: string;
+  eyebrow: string;
+  title: string;
+  lede?: string;
+  action?: { href: string; label: string };
+}
+
+const { id, index, eyebrow, title, lede, action } = Astro.props;
+---
+
+<header class="section-head">
+  <div class="section-head__text">
+    <p class="eyebrow">
+      {index && <span class="eyebrow__index">{index}</span>}
+      <span>{eyebrow}</span>
+    </p>
+    <h2 id={id} class="section-head__title">{title}</h2>
+    {lede && <p class="section-head__lede">{lede}</p>}
+  </div>
+  {action && <a class="dim8-link section-head__action" href={action.href}>{action.label}</a>}
+</header>

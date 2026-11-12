@@ -1,0 +1,31 @@
+---
+/*
+ * Retired placeholder URL (it was published on the pre-Astro site as a
+ * temporary layout-test page). Kept only as a redirect stub so old links keep
+ * working: ?project=2 was the original AAC Time Bridge entry, so it goes to
+ * that case study; anything else goes to Work. No content, noindex, and
+ * excluded from the sitemap (astro.config.mjs). The <noscript>/meta refresh
+ * covers visitors without JavaScript.
+ */
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Redirecting — DIM8 Labs</title>
+    <link rel="canonical" href="https://dim8labs.com/portfolio/" />
+    <script is:inline>
+      (() => {
+        const project = new URLSearchParams(window.location.search).get("project");
+        window.location.replace(project === "2" ? "/portfolio/projects/aac-time-bridge/" : "/portfolio/");
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/portfolio/" /></noscript>
+  </head>
+  <body style="background:#010100;color:#b8ddd7;font-family:system-ui,sans-serif">
+    <p><a href="/portfolio/" style="color:inherit">Continue to Work →</a></p>
+  </body>
+</html>

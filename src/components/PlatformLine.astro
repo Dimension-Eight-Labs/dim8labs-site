@@ -1,0 +1,25 @@
+---
+/*
+ * Platform line — one compact mono row of platform states (Web / PWA
+ * available; iOS and Android planned). Shared by ProductPanel and the
+ * product detail header. Styles: .platform-line in system.css.
+ */
+import type { PlatformState } from "../data/products";
+
+interface Props {
+  platforms: PlatformState[];
+}
+
+const { platforms } = Astro.props;
+const stateLabel = { available: "Available", planned: "Planned" } as const;
+---
+
+<ul class="platform-line" aria-label="Platform availability">
+  {platforms.map((platform) => (
+    <li class={`platform-line__item platform-line__item--${platform.state}`}>
+      <span class="platform-line__name">{platform.name}</span>
+      <span class="platform-line__dot" aria-hidden="true"></span>
+      <span class="platform-line__state">{stateLabel[platform.state]}</span>
+    </li>
+  ))}
+</ul>

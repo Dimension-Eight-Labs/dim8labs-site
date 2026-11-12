@@ -1,0 +1,49 @@
+---
+/*
+ * Contact form fields, shared by the modal (ContactDialog) and the full
+ * /contact/ page. Behavior lives in public/js/interior.js and posts the same
+ * JSON payload to the same Cloudflare Worker either way:
+ *   { name, email, subject, message, website (honeypot), turnstileToken }
+ * Do not add submitted fields here without a matching Worker change.
+ *
+ * idPrefix keeps element ids unique when both forms are on one page. The
+ * modal keeps the historical "contact" prefix (#contact-turnstile etc.),
+ * which the Worker README's local smoke-test steps refer to.
+ *
+ * The page form's submit button starts disabled and is enabled by JS, so a
+ * visitor without JavaScript can't submit it as a GET (which would put the
+ * message in the URL).
+ */
+interface Props {
+  idPrefix: string;
+  variant: "dialog" | "page";
+}
+
+const { idPrefix, variant } = Astro.props;
+const id = (name: string) => `${idPrefix}-${name}`;
+const isDialog = variant === "dialog";
+---
+
+<form
+  class="contact-form"
+  method={isDialog ? "dialog" : "post"}
+  data-contact-form
+  data-contact-page-form={isDialog ? undefined : ""}
+>
+  <label for={id("name")}>Name</label>
+  <input id={id("name")} name="name" autocomplete="name" required autofocus={isDialog} />
+  <label for={id("email")}>Email</label>
+  <input id={id("email")} name="email" type="email" autocomplete="email" required />
+  <label for={id("subject")}>Subject</label>
+  <input id={id("subject")} name="subject" required />
+  <label for={id("message")}>Message</label>
+  <textarea id={id("message")} name="message" rows={isDialog ? 5 : 8} required></textarea>
+  <div id={id("turnstile")} class="contact-turnstile" data-contact-turnstile data-sitekey="0x4AAAAAAFXJYJNLICTuF6vb" role="group" aria-label="Spam protection"></div>
+  <div hidden aria-hidden="true">
+    <label for={id("website")}>Leave this field empty</label>
+    <input id={id("website")} name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <p id={id("status")} class="interior-note" data-contact-status role="status" aria-live="polite">Complete the security check to send your message.</p>
+  <button class="form-submit" type="submit" disabled={!isDialog}>Send message</button>
+  {!isDialog && <noscript><p class="interior-note">The contact form needs JavaScript for its security check.</p></noscript>}
+</form>

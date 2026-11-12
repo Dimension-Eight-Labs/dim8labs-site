@@ -1,0 +1,29 @@
+---
+/*
+ * Interior page header — the compact black "bezel" above the display field
+ * on shell pages (Work, Products; later Services, About, Contact). Much
+ * smaller than the Home hero: label, H1, one-line intro, optional mono meta.
+ * Styles: .page-header in public/css/system.css.
+ */
+interface Props {
+  eyebrow: string;
+  title: string;
+  lede?: string;
+  meta?: string[];
+}
+
+const { eyebrow, title, lede, meta = [] } = Astro.props;
+---
+
+<header class="page-header">
+  <div class="page-header__inner container">
+    <p class="eyebrow">{eyebrow}</p>
+    <h1 class="page-header__title">{title}</h1>
+    {lede && <p class="page-header__lede">{lede}</p>}
+    {meta.length > 0 && (
+      <ul class="page-header__meta">
+        {meta.map((item) => <li>{item}</li>)}
+      </ul>
+    )}
+  </div>
+</header>

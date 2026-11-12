@@ -1,0 +1,44 @@
+---
+/*
+ * 404 — shell page (pre-deployment polish pass): compact black header with
+ * the message, then a short field section of ways back in. No legacy
+ * stylesheets; everything comes from public/css/system.css. noindex, and
+ * excluded from the sitemap by Astro.
+ */
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Header from "../components/Header.astro";
+import PageHeader from "../components/PageHeader.astro";
+import ContactTrigger from "../components/ContactTrigger.astro";
+---
+
+<SiteLayout
+  title="Page Not Found — DIM8 Labs"
+  description="The requested page could not be found on the DIM8 Labs website."
+  bodyClass="shell-page"
+  scripts={["/js/interior.js"]}
+  noIndex
+>
+  <a class="dim8-link skip-link" href="#main-content">Skip to content →</a>
+  <Header />
+  <main id="main-content" tabindex="-1">
+    <PageHeader
+      eyebrow="Error 404"
+      title="Page not found."
+      lede="Every segment is lit, but there's nothing at this address. It may have moved, or the link may be mistyped."
+    />
+
+    <div class="field">
+      <section class="field-section" aria-labelledby="not-found-title">
+        <div class="field-section__inner container not-found">
+          <h2 id="not-found-title" class="eyebrow">Try one of these</h2>
+          <nav class="not-found__actions" aria-label="Ways back into the site">
+            <a class="btn" href="/">Home →</a>
+            <a class="btn" href="/portfolio/">Work →</a>
+            <a class="btn" href="/apps/">Products →</a>
+            <ContactTrigger />
+          </nav>
+        </div>
+      </section>
+    </div>
+  </main>
+</SiteLayout>

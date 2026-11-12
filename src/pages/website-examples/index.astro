@@ -1,0 +1,57 @@
+---
+/*
+ * Website Examples (/website-examples/) — kept until the route migration.
+ *
+ * Shell page (pre-deployment polish pass): compact header → field with one
+ * rail section of concept-build cards. The entries are the same
+ * `conceptBuilds` shown in Work → Concept builds (src/data/work.ts), so the
+ * live links and descriptions stay in one place. These are self-initiated
+ * demonstration sites, not client engagements; the copy says so plainly.
+ * Not in the nav; no redirect yet (AGENTS.md: Stable URLs).
+ */
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Header from "../../components/Header.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import WorkCard from "../../components/WorkCard.astro";
+import { conceptBuilds } from "../../data/work";
+---
+
+<SiteLayout
+  title="Website Concept Builds — DIM8 Labs"
+  description="Four self-initiated concept websites built by DIM8 Labs: a food truck, a small-engine repair shop, an art festival, and a bookkeeping practice. Demonstration builds, not client work."
+  bodyClass="shell-page"
+  image="/images/website-examples/reference-layout.png"
+  imageAlt="Reference layout for the DIM8 Labs website concept builds"
+  imageWidth={1672}
+  imageHeight={941}
+  scripts={["/js/interior.js"]}
+>
+  <a class="dim8-link skip-link" href="#main-content">Skip to content →</a>
+  <Header currentPage="website-examples" />
+  <main id="main-content" tabindex="-1">
+    <PageHeader
+      eyebrow="Concept builds"
+      title="Website examples"
+      lede="Self-initiated demonstration sites, not client engagements. Each one is a working site you can open."
+      meta={[`${conceptBuilds.length} concept builds`, "Self-initiated"]}
+    />
+
+    <div class="field">
+      <section class="field-section" aria-labelledby="concept-sites-title">
+        <div class="field-section__inner rail container">
+          <SectionHeading
+            id="concept-sites-title"
+            eyebrow="Websites"
+            title="Four sites, four kinds of business"
+            lede="What a clear, phone-first site can look like for a food truck, a repair shop, an event, and a professional practice."
+            action={{ href: "/services/#small-business-websites", label: "Small-business websites →" }}
+          />
+          <div class="work-grid">
+            {conceptBuilds.map((entry) => <WorkCard entry={entry} />)}
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</SiteLayout>

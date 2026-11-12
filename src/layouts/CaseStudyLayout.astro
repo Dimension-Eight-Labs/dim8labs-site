@@ -1,0 +1,78 @@
+---
+/*
+ * Engineering case-study shell (Design Pass 4).
+ *
+ *   black DetailHeader (type, title, summary, tags, Source ↗)
+ *   → display field: page sections (overview + spec panel first, then
+ *     why / architecture / implementation / current state)
+ *   → previous / next project, ← All work, Start a project
+ *   → footer
+ *
+ * Title, type, summary, tags and the hero image come from src/data/work.ts
+ * so the header always matches the Work and Home cards. Long-form technical
+ * content stays in each page, where Astro markup is clearer than data.
+ * No closing CTA band: case studies end on navigation, not a sales pitch.
+ */
+import SiteLayout from "./SiteLayout.astro";
+import Header from "../components/Header.astro";
+import DetailHeader from "../components/detail/DetailHeader.astro";
+import DetailNav from "../components/detail/DetailNav.astro";
+import { caseStudies } from "../data/work";
+
+interface Props {
+  slug: string;
+  /** Meta description: specific, technical, no portfolio wording. */
+  description: string;
+  /** Public source repository, when one exists. */
+  sourceHref?: string;
+  /** Extra page stylesheets (e.g. scoped diagram styles). */
+  styles?: string[];
+}
+
+const { slug, description, sourceHref, styles = [] } = Astro.props;
+const entry = caseStudies.find((study) => study.slug === slug);
+if (!entry) throw new Error(`CaseStudyLayout: unknown case study "${slug}"`);
+---
+
+<SiteLayout
+  title={`${entry.title} — DIM8 Labs`}
+  description={description}
+  bodyClass="shell-page detail-page"
+  image={entry.image.src}
+  imageAlt={entry.image.alt}
+  imageWidth={entry.image.width}
+  imageHeight={entry.image.height}
+  ogType="article"
+  styles={styles}
+  scripts={["/js/interior.js"]}
+>
+  <a class="dim8-link skip-link" href="#main-content">Skip to content →</a>
+  <Header currentPage="portfolio" />
+  <main id="main-content" tabindex="-1">
+    <DetailHeader
+      back={{ href: "/portfolio/", label: "Work" }}
+      eyebrow={entry.type}
+      title={entry.title}
+      lede={entry.summary}
+      tags={entry.tags}
+    >
+      {sourceHref && (
+        <Fragment slot="actions">
+          <a class="btn btn--compact" href={sourceHref} target="_blank" rel="noopener noreferrer" aria-label={`${entry.title} source on GitHub (opens in a new tab)`}>Source ↗</a>
+        </Fragment>
+      )}
+    </DetailHeader>
+
+    <div class="field">
+      <slot />
+      <DetailNav
+        label="More engineering work"
+        items={caseStudies}
+        current={slug}
+        kind="project"
+        back={{ href: "/portfolio/", label: "All work" }}
+        contact
+      />
+    </div>
+  </main>
+</SiteLayout>

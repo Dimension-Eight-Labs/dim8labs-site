@@ -1,0 +1,54 @@
+---
+/*
+ * Global footer: brand + motto, site links, contact/social links, and the
+ * legal line. Social links render only from confirmed socialProfiles.
+ */
+import { company, primaryNavigation, socialProfiles } from "../config/site";
+---
+
+<footer class="site-footer">
+  <div class="site-footer__grid container">
+    <div class="site-footer__brand">
+      <a class="site-brand" href="/" aria-label="DIM8 Labs — Home">
+        <span class="site-brand__mark" aria-hidden="true">
+          <img src="/images/dim8-vfd-logo.png" alt="" width="1280" height="1280" loading="lazy" />
+        </span>
+        <span class="site-brand__text">DIMENSION 8 LABS</span>
+      </a>
+      <p class="site-footer__motto">
+        {company.motto.map((line) => <span>{line}</span>)}
+      </p>
+    </div>
+    <nav class="site-footer__column" aria-label="Footer">
+      <p class="eyebrow">Site</p>
+      <ul class="site-footer__list">
+        <li><a class="dim8-link" href="/">Home →</a></li>
+        {primaryNavigation.map((item) => (
+          <li><a class="dim8-link" href={item.href}>{item.label} →</a></li>
+        ))}
+        <li><a class="dim8-link" href="/contact/">Contact →</a></li>
+      </ul>
+    </nav>
+    <div class="site-footer__column">
+      <p class="eyebrow">Contact</p>
+      <ul class="site-footer__list">
+        <li>
+          <button class="dim8-link" type="button" data-contact-open aria-haspopup="dialog" aria-controls="contact-dialog">Start a project →</button>
+        </li>
+        {socialProfiles.map((profile) => (
+          <li>
+            <a class="dim8-link" href={profile.url} target="_blank" rel="noopener noreferrer">{profile.label} →</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <div class="site-footer__legal container">
+    <div class="site-footer__legal-items">
+      <span>{company.location}</span>
+      <span>{company.tradeNameStatement}</span>
+      <span>{company.copyright}</span>
+    </div>
+    <a class="dim8-link" href="/?intro=1">Replay Intro →</a>
+  </div>
+</footer>

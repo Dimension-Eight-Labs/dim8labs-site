@@ -1,0 +1,22 @@
+---
+/*
+ * "Start a project →" action. Opens the shared ContactDialog via the
+ * [data-contact-open] hook in public/js/interior.js (no separate form logic).
+ * A future /contact/ page can swap this for a link without touching callers.
+ */
+interface Props {
+  label?: string;
+  variant?: "primary" | "secondary";
+  compact?: boolean;
+}
+
+const { label = "Start a project →", variant = "primary", compact = false } = Astro.props;
+---
+
+<button
+  class:list={["btn", { "btn--primary": variant === "primary", "btn--compact": compact }]}
+  type="button"
+  data-contact-open
+  aria-haspopup="dialog"
+  aria-controls="contact-dialog"
+>{label}</button>

@@ -1,0 +1,131 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  DIM8 Labs website (Astro static site) on AWS Amplify Hosting. Auto-builds
+  from the GitHub branch "production"; no custom domain (dim8labs.com is NOT
+  attached - see docs/ARCHITECTURE.md -> Hosting).
+
+# ---------------------------------------------------------------------------
+# What this stack owns
+#   - one Amplify Hosting app (dim8labs-site)
+#   - one branch (production), auto-build ON: each push to the GitHub branch
+#     "production" builds with amplify.yml (npm ci, npm run build) and
+#     publishes dist/. scripts/deploy-amplify.sh remains a manual fallback.
+#
+# Ownership boundary (deliberate)
+#   - The Git connection (Repository + GitHub App authorization) is NOT in
+#     this template. It was set once with `aws amplify update-app
+#     --repository ... --access-token ...`; putting it here would require a
+#     GitHub token as a stack parameter. Do not add Repository/AccessToken
+#     to this template. CloudFormation leaves omitted App properties alone
+#     on update (verified with CustomRules), so stack updates keep the
+#     connection.
+#   - Everything else (headers, 404 rule, build spec, branch settings, tags)
+#     is owned here; change it through this template, not the console.
+#
+# Deliberately absent
+#   - AWS::Amplify::Domain: attaching dim8labs.com is blocked until the
+#     independently hosted PWA paths (/model8-pinball/, /mem-block-8/) have a
+#     tested routing arrangement (AGENTS.md -> Protected PWA deployments).
+#   - SPA fallback / catch-all rewrites to /index.html: this is a static
+#     multi-page site, and a catch-all could capture the protected PWA paths.
+#     The single rule below only serves 404.html, with a real 404 status, for
+#     paths that have no file.
+#
+# Deploy / update (Rob or an authorized agent):
+#   aws cloudformation deploy --region us-east-1 \
+#     --stack-name Dim8LabsSite-production \
+#     --template-file infra/amplify-hosting.yml \
+#     --tags ManagedBy=Dim8 Project=DIM8LabsWebsite Environment=production Service=Amplify
+#
+# Keep CustomHeaders in sync with customHttp.yml (used once the app builds
+# from Git) and BuildSpec in sync with amplify.yml.
+# ---------------------------------------------------------------------------
+
+Resources:
+  SiteApp:
+    Type: AWS::Amplify::App
+    Properties:
+      Name: dim8labs-site
+      Description: DIM8 Labs company website (Astro static). Manual deploys of dist/; production DNS not attached.
+      Platform: WEB
+      # Same commands as amplify.yml, so a later Git connection builds identically.
+      BuildSpec: |
+        version: 1
+        frontend:
+          phases:
+            preBuild:
+              commands:
+                # Astro 7 requires Node >= 22.23.4; match the local toolchain (Node 24).
+                - nvm install 24 && nvm use 24
+                - node --version && npm --version
+                - npm ci
+            build:
+              commands:
+                - npm run build
+          artifacts:
+            baseDirectory: dist
+            files:
+              - '**/*'
+          cache:
+            paths:
+              - node_modules/**/*
+      # Mirrors customHttp.yml. Conservative on purpose: no script/style/img
+      # CSP (Turnstile, the contact Worker and images must keep working);
+      # frame-ancestors only.
+      CustomHeaders: |
+        customHeaders:
+          - pattern: '**/*'
+            headers:
+              - key: X-Content-Type-Options
+                value: nosniff
+              - key: Referrer-Policy
+                value: strict-origin-when-cross-origin
+              - key: Permissions-Policy
+                value: camera=(), geolocation=(), microphone=()
+              - key: X-Frame-Options
+                value: DENY
+              - key: Content-Security-Policy
+                value: frame-ancestors 'none'
+          - pattern: '/_astro/*'
+            headers:
+              - key: Cache-Control
+                value: public, max-age=31536000, immutable
+      CustomRules:
+        # Applies only when no file exists for the path. "404-200" serves
+        # 404.html in place with an HTTP 404 status (verified on the Amplify
+        # domain). Plain "404" was tested first and answered with a 302
+        # redirect to /404.html (status 200), so it is not used.
+        # Note: removing this property from the template does not clear rules
+        # already on the app; set CustomRules: [] explicitly to remove them.
+        - Source: /<*>
+          Target: /404.html
+          Status: "404-200"
+      Tags:
+        - { Key: ManagedBy, Value: Dim8 }
+        - { Key: Project, Value: DIM8LabsWebsite }
+        - { Key: Environment, Value: production }
+        - { Key: Service, Value: Amplify }
+
+  ProductionBranch:
+    Type: AWS::Amplify::Branch
+    Properties:
+      AppId: !GetAtt SiteApp.AppId
+      BranchName: production
+      Description: Production candidate, built from GitHub branch "production"; Amplify default domain until DNS cutover.
+      Stage: PRODUCTION
+      EnableAutoBuild: true
+      Tags:
+        - { Key: ManagedBy, Value: Dim8 }
+        - { Key: Project, Value: DIM8LabsWebsite }
+        - { Key: Environment, Value: production }
+        - { Key: Service, Value: Amplify }
+
+Outputs:
+  AppId:
+    Value: !GetAtt SiteApp.AppId
+  BranchName:
+    Value: !GetAtt ProductionBranch.BranchName
+  DefaultDomain:
+    Value: !GetAtt SiteApp.DefaultDomain
+  BranchUrl:
+    Value: !Sub "https://production.${SiteApp.DefaultDomain}"

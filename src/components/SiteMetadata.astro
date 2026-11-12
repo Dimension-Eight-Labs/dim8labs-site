@@ -1,0 +1,87 @@
+---
+import { company, socialProfiles } from "../config/site";
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  ogType?: "website" | "article";
+  noIndex?: boolean;
+}
+
+const {
+  title,
+  description,
+  image = "/images/dim8-vfd-logo.png",
+  imageAlt = "DIM8 Labs vacuum fluorescent display logo",
+  imageWidth = 1254,
+  imageHeight = 1254,
+  ogType = "website",
+  noIndex = false,
+} = Astro.props;
+
+const siteUrl = Astro.site ?? new URL(company.primaryDomain);
+const pageUrl = new URL(Astro.url.pathname, siteUrl);
+const imageUrl = new URL(image, siteUrl);
+const twitterCard = imageWidth / imageHeight >= 1.4 ? "summary_large_image" : "summary";
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${company.primaryDomain}/#organization`,
+      name: company.legalName,
+      alternateName: company.brandName,
+      url: company.primaryDomain,
+      logo: new URL("/images/dim8-vfd-logo.png", siteUrl).href,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Grove City",
+        addressRegion: "Ohio",
+        addressCountry: "US",
+      },
+      sameAs: socialProfiles.map((profile) => profile.url),
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${company.primaryDomain}/#website`,
+      url: company.primaryDomain,
+      name: company.brandName,
+      publisher: {
+        "@id": `${company.primaryDomain}/#organization`,
+      },
+    },
+  ],
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+{!noIndex && <link rel="canonical" href={pageUrl.href} />}
+{noIndex && <meta name="robots" content="noindex, nofollow" />}
+<link rel="sitemap" href={new URL("sitemap-index.xml", siteUrl).href} />
+
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={pageUrl.href} />
+<meta property="og:site_name" content={company.brandName} />
+<meta property="og:image" content={imageUrl.href} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta property="og:image:width" content={String(imageWidth)} />
+<meta property="og:image:height" content={String(imageHeight)} />
+
+<meta name="twitter:card" content={twitterCard} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl.href} />
+<meta name="twitter:image:alt" content={imageAlt} />
+
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+{!noIndex && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}

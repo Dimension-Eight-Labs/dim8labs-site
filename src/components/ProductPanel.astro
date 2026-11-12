@@ -1,0 +1,43 @@
+---
+/*
+ * Product panel (Products page). One full-width panel per product, always
+ * screenshots-left / copy-right (stacked on narrow screens). Screenshots are
+ * shown whole at phone proportions. Play Now is the primary action; Details
+ * and Source are secondary. Availability uses public language only.
+ * Styles: .product-panel and .platform-line in public/css/system.css.
+ */
+import type { Product } from "../data/products";
+import PlatformLine from "./PlatformLine.astro";
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const id = `product-${product.slug}`;
+---
+
+<article class="product-panel" aria-labelledby={id}>
+  <div class="product-panel__shots">
+    {product.screenshots.map((shot) => (
+      <figure class="product-panel__shot">
+        <img src={shot.src} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" decoding="async" />
+        <figcaption>{shot.caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="product-panel__body">
+    <span class="status status--available"><span class="status__dot" aria-hidden="true"></span>Available</span>
+    <h2 id={id} class="product-panel__title">{product.title}</h2>
+    <p class="product-panel__description">{product.description}</p>
+    <ul class="product-panel__features">
+      {product.features.map((feature) => <li>{feature}</li>)}
+    </ul>
+    <PlatformLine platforms={product.platforms} />
+    <div class="product-panel__actions">
+      <a class="btn btn--primary" href={product.playHref} target="_blank" rel="noopener noreferrer" aria-label={`Play ${product.title} now (opens in a new tab)`}>Play Now ↗</a>
+      <a class="dim8-link" href={product.detailHref} aria-label={`${product.title} details`}>Details →</a>
+      <a class="dim8-link" href={product.sourceHref} target="_blank" rel="noopener noreferrer" aria-label={`${product.title} source code on GitHub (opens in a new tab)`}>Source ↗</a>
+    </div>
+  </div>
+</article>

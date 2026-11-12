@@ -1,0 +1,79 @@
+---
+/*
+ * Work (served at /portfolio/ until the route migration to /work/).
+ *
+ * Shell page: compact black header → display field with two rail sections
+ * (engineering case studies, then concept builds) → closing CTA band.
+ * Entries come from src/data/work.ts, shared with Home's Featured work.
+ * No filters yet: the content count doesn't justify them; entries carry
+ * `categories` so filters can be added without restructuring.
+ */
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Header from "../../components/Header.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import WorkCard from "../../components/WorkCard.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { caseStudies, conceptBuilds } from "../../data/work";
+
+const [leadStudy, ...otherStudies] = caseStudies;
+---
+
+<SiteLayout
+  title="Work — DIM8 Labs"
+  description="Engineering case studies from DIM8 Labs: precision timing, network appliances, and embedded devices, plus self-initiated concept web builds."
+  bodyClass="shell-page"
+  image="/images/AAC-Clock-Project-Page-Image.png"
+  imageAlt="Absurdly Accurate Clock visualization with a vacuum fluorescent display and prototype electronics"
+  imageWidth={1672}
+  imageHeight={941}
+  scripts={["/js/interior.js"]}
+>
+  <a class="dim8-link skip-link" href="#main-content">Skip to content →</a>
+  <Header currentPage="portfolio" />
+  <main id="main-content" tabindex="-1">
+    <PageHeader
+      eyebrow="Work"
+      title="Serious things, ridiculous things, and the ones that are both."
+      lede="Engineering case studies from DIM8 Labs, followed by a set of self-initiated concept web builds."
+      meta={[`${caseStudies.length} case studies`, `${conceptBuilds.length} concept builds`]}
+    />
+
+    <div class="field">
+      <section class="field-section" aria-labelledby="case-studies-title">
+        <div class="field-section__inner rail container">
+          <SectionHeading
+            id="case-studies-title"
+            eyebrow="Case studies"
+            title="Engineering work"
+            lede="Each case study covers the architecture, the failure handling, and what was measured."
+          />
+          <div class="work-grid">
+            <WorkCard entry={leadStudy} variant="lead" />
+            {otherStudies.map((entry) => <WorkCard entry={entry} />)}
+          </div>
+        </div>
+      </section>
+
+      <section id="concept-builds" class="field-section" aria-labelledby="concept-builds-title">
+        <div class="field-section__inner rail container">
+          <SectionHeading
+            id="concept-builds-title"
+            eyebrow="Concept builds"
+            title="Websites"
+            lede="Self-initiated demonstration builds, not client engagements. Each one is a working site you can open."
+          />
+          <div class="work-grid">
+            {conceptBuilds.map((entry) => <WorkCard entry={entry} variant="compact" />)}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <CtaBand
+      id="cta-title"
+      lines={["Have a serious problem?", "Or a ridiculous one?"]}
+      text="Embedded, firmware, or web. Tell us what it needs to do."
+    />
+  </main>
+</SiteLayout>

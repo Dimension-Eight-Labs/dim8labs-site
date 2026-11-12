@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dim8labs.com/sitemap-index.xml

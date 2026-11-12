@@ -1,0 +1,96 @@
+import { access, readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+const protectedPaths = ["model8-pinball", "mem-block-8"];
+for (const path of protectedPaths) {
+  try {
+    await access(resolve("dist", path));
+    throw new Error(`Astro output contains independently hosted PWA path: /${path}/`);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+}
+
+// GitHub Pages is no longer the host (AWS Amplify is); a CNAME file would be
+// a stale Pages artifact published as a public file.
+try {
+  await access(resolve("dist", "CNAME"));
+  throw new Error("dist/CNAME exists; GitHub Pages hosting files must not be published.");
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
+
+const robots = await readFile("dist/robots.txt", "utf8");
+const sitemapIndexUrl = "https://dim8labs.com/sitemap-index.xml";
+if (!robots.includes(`Sitemap: ${sitemapIndexUrl}`)) throw new Error("robots.txt does not advertise the production sitemap index.");
+
+const index = await readFile("dist/sitemap-index.xml", "utf8");
+const sitemapPaths = [...index.matchAll(/<loc>https:\/\/dim8labs\.com(\/[^<]*)<\/loc>/g)].map((match) => match[1]);
+if (!sitemapPaths.length || sitemapPaths.some((path) => !/^\/sitemap-\d+\.xml$/.test(path))) {
+  throw new Error("Sitemap index contains no valid production sitemap URLs.");
+}
+
+const sitemapDocuments = await Promise.all(sitemapPaths.map((path) => readFile(resolve("dist", path.slice(1)), "utf8")));
+const sitemapUrls = sitemapDocuments.flatMap((document) =>
+  [...document.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]),
+);
+if (!sitemapUrls.length || sitemapUrls.some((url) => new URL(url).origin !== "https://dim8labs.com")) {
+  throw new Error("Sitemap contains no production URLs or includes a non-canonical origin.");
+}
+for (const path of ["/portfolio/", "/apps/", "/website-examples/", "/services/", "/about/", "/contact/"]) {
+  if (!sitemapUrls.includes(`https://dim8labs.com${path}`)) throw new Error(`Sitemap is missing required route: ${path}`);
+}
+for (const url of sitemapUrls) {
+  if (!url.startsWith("https://dim8labs.com/")) throw new Error(`Non-production URL in sitemap: ${url}`);
+  const pathname = new URL(url).pathname;
+  if (protectedPaths.some((path) => pathname === `/${path}/` || pathname.startsWith(`/${path}/`))) {
+    throw new Error(`Sitemap claims independently hosted PWA path: ${pathname}`);
+  }
+}
+
+// Home intro handoff (Design Pass 1): Home renders at "/" under the intro
+// overlay. Guard against regressions to the old redirect-to-/portfolio/ flow
+// and against losing the persistence key or the overlay markup.
+const home = await readFile("dist/index.html", "utf8");
+if (!home.includes("dim8labs_intro_seen")) throw new Error("Home is missing the dim8labs_intro_seen intro guard.");
+if (!home.includes("data-vfd-startup")) throw new Error("Home is missing the intro overlay.");
+if (!home.includes('id="main-content"')) throw new Error("Home is missing its main content landmark.");
+// prefers-reduced-motion must not suppress the first-visit intro (Rob's decision).
+const homeGuard = home.match(/dim8labs_intro_seen[\s\S]*?vfd-intro-pending/)?.[0] ?? "";
+if (!homeGuard || /matchMedia[^;]*reduced-motion/.test(homeGuard)) {
+  throw new Error("Home intro guard is missing or gates the intro on prefers-reduced-motion.");
+}
+if (/location\.replace\(\s*["']\/portfolio\/["']\s*\)|url=\/portfolio\//.test(home)) {
+  throw new Error("Home redirects to /portfolio/; the intro must reveal Home in place.");
+}
+
+// The retired placeholder URL is a redirect stub only and must stay out of the sitemap.
+if (sitemapUrls.some((url) => url.includes("/portfolio/projects/placeholder/"))) {
+  throw new Error("Sitemap includes the retired placeholder redirect stub.");
+}
+
+// Detail pages (Design Pass 4): every case study and product detail page
+// must exist, products must keep their published Play Now / Source URLs,
+// and public product pages must not show development-state labels.
+const productDetails = {
+  "apps/solitaire": ["https://rhaag71.github.io/klondike/", "https://github.com/rhaag71/klondike"],
+  "apps/model-8-pinball": ["https://dim8labs.com/model8-pinball/", "https://github.com/Dimension-Eight-Labs/model8-pinball"],
+  "apps/mem-block-8": ["https://dim8labs.com/mem-block-8/", "https://github.com/Dimension-Eight-Labs/mem-block-8"],
+};
+for (const [path, urls] of Object.entries(productDetails)) {
+  const html = await readFile(resolve("dist", path, "index.html"), "utf8");
+  for (const url of urls) {
+    if (!html.includes(`href="${url}"`)) throw new Error(`/${path}/ is missing its published link ${url}`);
+  }
+  if (/in development|\bbeta\b|\bpreview\b|\bprototype\b/i.test(html.replace(/<[^>]+>/g, " "))) {
+    throw new Error(`/${path}/ shows a development-state label.`);
+  }
+}
+const memBlock = await readFile(resolve("dist", "apps/mem-block-8/index.html"), "utf8");
+if (/tetris|tetromino/i.test(memBlock)) throw new Error("Mem Block 8 page compares itself to another game.");
+for (const slug of ["absurdly-accurate-clock", "aac-time-bridge", "bathroom-clock-v2"]) {
+  await access(resolve("dist", "portfolio/projects", slug, "index.html"));
+}
+
+await access(resolve("dist/404.html"));
+console.log(`Validated ${sitemapUrls.length} sitemap URLs across ${sitemapPaths.length} sitemap file(s).`);

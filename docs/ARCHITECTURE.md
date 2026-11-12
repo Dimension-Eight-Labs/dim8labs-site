@@ -1,0 +1,373 @@
+# DIM8 Labs website — architecture
+
+This document describes the website **as it exists in the repository today**
+(November 2026). It is not a redesign plan; see `docs/SITE-DIRECTION.md` for
+direction and `AGENTS.md` for agent rules. Statements marked *unverified* are
+not provable from this repository and must be confirmed before relying on them.
+
+## Summary
+
+- Astro 7 static site (`astro@7.4.2`), `output: "static"`, no SSR or adapter.
+- Canonical origin `https://dim8labs.com`, `trailingSlash: "always"`.
+- Styling and behavior are plain CSS and small vanilla JS files served from `public/`.
+- The contact form posts to a separately deployed Cloudflare Worker.
+- Model 8 Pinball and Mem Block 8 PWAs are hosted independently and are only linked.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `astro.config.mjs` | `site`, `output: "static"`, `trailingSlash: "always"`, `@astrojs/sitemap` integration |
+| `package.json` | Scripts: `dev`, `build` (Astro build + validator), `preview` |
+| `src/config/site.ts` | Company identity (`company`) and confirmed `socialProfiles` |
+| `src/layouts/SiteLayout.astro` | Shared document shell for every page |
+| `src/layouts/CaseStudyLayout.astro`, `ProductDetailLayout.astro` | Detail-page shells (Design Pass 4) built on `SiteLayout` |
+| `src/components/` | Shared components (below) |
+| `src/pages/` | File-based routes |
+| `public/css/` | Hand-written stylesheets. `system.css` (tokens, header, footer, buttons, cards, contact dialog) is always linked first by `SiteLayout`; `home.css` and `intro.css` are Home-only; `aac-architecture.css` holds the Absurdly Accurate Clock diagram's scoped styles; the legacy `main.css`, `interior.css`, `project-detail.css` and `website-examples.css` were removed in the pre-deployment polish pass once every page used the shell |
+| `public/js/` | `main.js` (intro), `interior.js` (contact dialog), `apps.js` (install-instruction tabs on product detail pages) |
+| `public/images/` | Logo, project/app imagery, interactive architecture diagrams, résumé PDF |
+| `public/robots.txt`, favicons | Copied verbatim to `dist/` (no `CNAME`: the site is not a GitHub Pages build; the validator rejects `dist/CNAME`) |
+| `scripts/validate-static-output.mjs` | Post-build validator (run by `npm run build`) |
+| `amplify.yml`, `customHttp.yml` | Amplify build spec and response headers for a future Git-connected build (mirrored in `infra/amplify-hosting.yml`) |
+| `infra/amplify-hosting.yml` | CloudFormation for the Amplify Hosting app and `production` branch (headers, 404 rule, tags) |
+| `scripts/deploy-amplify.sh` | Manual deployment of the local `dist/` to the Amplify `production` branch |
+| `cloudflare/dim8-contact/` | Contact Worker source, tests, `wrangler.toml` — **not** part of the Astro build |
+| `docs/contact-email-stack.md` | Contact email stack (Worker, Turnstile, Resend) |
+
+`public/` assets are copied without optimization; there is no Astro image
+pipeline in use. Pages reference `/css/*.css` and `/js/*.js` directly rather
+than through Astro bundling, so these files are not content-hashed.
+
+### Layout and components
+
+- **`SiteLayout.astro`** — `<html>`/`<head>`, an optional `head` slot that
+  runs before any stylesheet (used by the Home intro guard), `SiteMetadata`,
+  `/css/system.css`, per-page stylesheets and deferred inline-src scripts,
+  then the page slot, `Footer`, and `ContactDialog`. Props: `title`, `description`, `bodyClass`,
+  `styles`, `scripts`, `image`/`imageAlt`/`imageWidth`/`imageHeight`, `ogType`,
+  `noIndex`.
+- **`SiteMetadata.astro`** — title, description, canonical, robots noindex,
+  Open Graph, X card, icons, JSON-LD (see Metadata).
+- **`Header.astro`** — logo + DIMENSION 8 LABS wordmark (links to `/`), nav
+  from `primaryNavigation` in `src/config/site.ts` (Work → `/portfolio/`,
+  Products → `/apps/`, Services → `/services/`, About → `/about/`), and a
+  "Start a project →" button that opens the contact dialog. Website Examples
+  left the nav in Design Pass 3 (its content is in Work → Concept builds).
+  `aria-current` via `currentPage`. Sticky at ≥ 56rem. Each page renders
+  `<Header>` itself (it is not in the layout).
+- **`Footer.astro`** — brand mark + motto, Site links (Home, the nav items,
+  Contact → `/contact/`), Start a project → (dialog), social profiles from config, location,
+  trade-name statement, copyright, Replay Intro → (`/?intro=1`).
+- **Shell components** — `PageHeader` (compact interior header), `ProductPanel`
+  (Products page), plus the Design Pass 1 set below. Shell pages use
+  `<body class="shell-page">`; shell styles (field, rail, page header, panels)
+  live in `system.css`.
+- **Design Pass 1 components** — `SectionHeading`, `WorkCard`, `ProductCard`,
+  `StepsRow`, `CtaBand`, `ContactTrigger`. Used on Home; intended for
+  Work/Products/Services in later phases.
+- **`ContactDialog.astro`** + **`ContactForm.astro`** — the modal and the
+  shared form fields used by both the modal and `/contact/` (see Contact).
+- **`PlatformLine.astro`** — one-row platform states, shared by
+  `ProductPanel` and the product detail header.
+- **Detail-page components (`src/components/detail/`, Design Pass 4)** —
+  `DetailHeader` (black header with ← Work / ← Products, tags, meta and
+  action slots), `SpecPanel` (at-a-glance label/value panel),
+  `DetailSection` (rail section, or `wide` for diagrams/galleries),
+  `EvidenceLedger` (hardware / host-tested / open summary), `MetricGrid`
+  (recorded measurements), `InstallTabs` (PWA install steps, enhanced by
+  `apps.js`), `DetailNav` (previous / next from the centralized data).
+- **Detail layouts** — `CaseStudyLayout` reads title, type, summary, tags
+  and hero image from `src/data/work.ts`; `ProductDetailLayout` reads title,
+  description, platform states, Play Now / Source URLs and screenshots from
+  `src/data/products.ts`. Long-form technical content stays in each page.
+  Detail pages use `<body class="shell-page detail-page">`; styles are the
+  "Detail pages" section of `system.css`.
+- (Removed: `PortfolioProject`, `AppEntry`, `ScreenshotPair` in Design
+  Pass 3; `PlatformStatus`, `apps.css`, `bathroom-clock.css` in Design
+  Pass 4.)
+
+Listing data is centralized: `src/data/work.ts` (case studies and concept
+builds, with `categories` stored for future filters) and
+`src/data/products.ts` (descriptions, features, platform states, play/source
+URLs, screenshots). Home, Work, Products and the detail layouts consume them. Detail pages
+define their long-form content inline; there are no content collections.
+
+## Routes
+
+### Astro website routes (generated into `dist/`)
+
+| Route | Source | Notes |
+| --- | --- | --- |
+| `/` | `src/pages/index.astro` | Home (company front page) with the intro as an overlay; uses `SiteLayout` |
+| `/portfolio/` | `src/pages/portfolio/index.astro` | **Work** (shell page): case studies + concept builds (`#concept-builds`). Moves to `/work/` at the route migration |
+| `/portfolio/projects/absurdly-accurate-clock/` | … | Case study + interactive diagram |
+| `/portfolio/projects/aac-time-bridge/` | … | Case study + interactive diagram |
+| `/portfolio/projects/bathroom-clock-v2/` | … | Case study |
+| `/portfolio/projects/placeholder/` | … | Retired URL kept as a noindex redirect stub (`?project=2` → AAC Time Bridge, else `/portfolio/`); excluded from the sitemap |
+| `/apps/` | `src/pages/apps/index.astro` | **Products** (shell page): one panel per product. Moves to `/products/` at the route migration |
+| `/apps/solitaire/` | … | DIM8 Solitaire: Klondike detail |
+| `/apps/model-8-pinball/` | … | Model 8 Pinball detail |
+| `/apps/mem-block-8/` | … | Mem Block 8 detail |
+| `/services/` | `src/pages/services/index.astro` | **Services** (shell page): four service panels, engagement stages, FAQ |
+| `/about/` | `src/pages/about/index.astro` | **About** (shell page): company, why it exists, the engineer behind DIM8 Labs (the only résumé link), principles |
+| `/contact/` | `src/pages/contact/index.astro` | **Contact** (shell page): full-page contact form + info; no closing CTA band |
+| `/website-examples/` | `src/pages/website-examples/index.astro` | Shell page listing the concept builds from `work.ts` (not in nav; same entries as Work → Concept builds). Kept, without a redirect, until the route migration |
+| `/404.html` | `src/pages/404.astro` | `noIndex` |
+
+Static files also published: `/images/…` (including
+`/images/document-assets/Rob_Haag_Resume.pdf` and
+`/images/interactive-diagrams/*.html`), `/css/…`, `/js/…`, `/robots.txt`,
+`/sitemap-index.xml`, `/sitemap-0.xml`, favicons.
+
+### Independent live PWA routes (NOT owned by this site)
+
+| Path | App | Source repo |
+| --- | --- | --- |
+| `/model8-pinball/` | Model 8 Pinball | `github.com/Dimension-Eight-Labs/model8-pinball` |
+| `/mem-block-8/` | Mem Block 8 | `github.com/Dimension-Eight-Labs/mem-block-8` |
+
+Astro must never emit these paths; the validator enforces it. Their hosting
+origin, **confirmed 2026-11-12 from the GitHub Pages API:** both repositories
+are GitHub Pages project sites (legacy build from `main` `/`). GitHub
+exposes them as `dim8labs.com/model8-pinball/` and `dim8labs.com/mem-block-8/`
+**only because** `dim8labs.com` is the custom domain of this repository's
+Pages site (organization site, `main` branch). Disabling Pages here,
+removing its custom domain, or moving the root domain off GitHub Pages
+removes that routing and breaks both Play Now URLs.
+
+Other external links: Solitaire plays at `https://rhaag71.github.io/klondike/`
+(not under `dim8labs.com`); website examples link to `foodtruck.`, `repair.`,
+`lantern.`, and `ledger.dim8labs.com`; engineering project repos are under
+`github.com/rhaag71/`.
+
+## Intro architecture
+
+Files: `src/pages/index.astro`, `public/js/main.js`, `public/css/intro.css`.
+
+Home renders at `/`; the intro is a fixed overlay (`[data-vfd-startup]`,
+shipped with `hidden`) on top of it.
+
+1. An inline script in `<head>` (via `SiteLayout`'s `head` slot, before any
+   stylesheet) reads `localStorage["dim8labs_intro_seen"]`, the `intro` query
+   parameter. It plays the intro when `?intro=1` or on a first visit;
+   `prefers-reduced-motion` deliberately does not suppress it. It publishes
+   `window.dim8IntroConfig = { storageKey, forceIntro, playIntro }` and, if
+   playing, adds `html.vfd-intro-pending` (which shows the black overlay and
+   hides Home before first paint). Storage errors count as a first visit.
+2. A 2 s fallback timer reveals Home if `main.js` never starts.
+3. `main.js` (deferred) returns immediately unless `playIntro`. Otherwise it
+   aligns the animated display to an invisible layout stage
+   (`[data-vfd-startup-anchor]`) that reproduces the retired standalone intro
+   page's logo position, then runs the unchanged timed state sequence.
+4. Completion (overlay opacity `transitionend`, with a timeout fallback) and
+   **SKIP INTRO →** both call `revealHome()`: hide the overlay, remove the
+   pending class, set the localStorage key, move focus to `#main-content` if
+   focus was inside the overlay, and strip `?intro=1` from the URL with
+   `history.replaceState`.
+5. The hero motto lines wait while the overlay is active and animate in as it
+   fades (CSS only, `prefers-reduced-motion` respected).
+6. Footer **Replay Intro →** links to `/?intro=1`. The header logo links to
+   `/` and never forces a replay.
+
+No JavaScript: the overlay stays `hidden` and Home is shown.
+
+## Metadata and SEO
+
+All in `src/components/SiteMetadata.astro`, fed by `SiteLayout` props.
+
+- **Canonical:** `new URL(Astro.url.pathname, Astro.site)` → always
+  `https://dim8labs.com/…/`. Omitted on `noIndex` pages, which instead get
+  `<meta name="robots" content="noindex, nofollow">`.
+- **Open Graph:** title, description, type (`website` default, `article`
+  allowed), url, site_name `DIM8 Labs`, image (default `/images/dim8-vfd-logo.png`
+  1254×1254) with alt/width/height.
+- **X card:** `summary_large_image` when image aspect ≥ 1.4, else `summary`;
+  title, description, image, alt.
+- **JSON-LD:** `@graph` with `Organization` (legal name, `alternateName`
+  DIM8 Labs, logo, Grove City/Ohio/US address, `sameAs` from `socialProfiles`)
+  and `WebSite` (publisher → Organization). Omitted on `noIndex` pages.
+- **Icons:** favicon-32x32.png, favicon.ico, apple-touch-icon.png.
+- **Sitemap:** official `@astrojs/sitemap` integration generates
+  `dist/sitemap-index.xml` → `dist/sitemap-0.xml` (11 URLs in the current
+  build). A `<link rel="sitemap">` is emitted on every page.
+  The placeholder redirect stub is excluded by the sitemap `filter` in
+  `astro.config.mjs` (the validator enforces it).
+- **robots.txt:** allow all; `Sitemap: https://dim8labs.com/sitemap-index.xml`.
+- **404:** `src/pages/404.astro` → `dist/404.html`, noindex, links to Portfolio and Apps.
+
+## Build validation
+
+`scripts/validate-static-output.mjs` runs after `astro build` and fails the
+build if:
+
+- `dist/model8-pinball` or `dist/mem-block-8` exists;
+- `robots.txt` does not advertise the production sitemap index;
+- the sitemap index/sitemaps are empty or contain non-`https://dim8labs.com` URLs;
+- `/portfolio/`, `/apps/`, `/website-examples/`, `/services/`, `/about/`, or `/contact/` is missing from the sitemap;
+- the placeholder redirect stub appears in the sitemap;
+- any sitemap URL falls under a protected PWA path;
+- `dist/404.html` is missing;
+- Home (`dist/index.html`) lacks the intro guard, overlay, or `#main-content`,
+  or redirects to `/portfolio/`.
+
+It does not check internal links or redirects. When routes are renamed, its
+required-route list must be updated together with the redirects.
+
+## Contact architecture
+
+- `ContactForm.astro` holds the fields: name, email, subject, message, a
+  hidden honeypot (`website`), a Turnstile mount (`[data-contact-turnstile]`,
+  public site key in `data-sitekey`) and a status line. An `idPrefix` keeps ids
+  unique: the modal uses `contact-*` (so `#contact-turnstile` still exists for
+  the Worker README's smoke test), the page uses `contact-page-*`.
+- `ContactDialog.astro` wraps it in a native `<dialog>`, included on every
+  `SiteLayout` page. Any `[data-contact-open]` element opens it: the header
+  and page "Start a project →" buttons, CTA bands, and the footer.
+- `/contact/` (`src/pages/contact/index.astro`) renders the same form as a
+  full page (`[data-contact-page-form]`). Its submit button ships `disabled`
+  and is enabled by JS, so a visitor without JavaScript can't submit it as a
+  plain form post.
+- `public/js/interior.js` runs one controller per form: lazily loads one
+  shared Turnstile script (one widget per form; the modal's on first open, the
+  page's on load), and POSTs the unchanged JSON contract
+  (`name, email, subject, message, website, turnstileToken`) to:
+  - production: `https://dim8-contact.rhaag71.workers.dev/submit`
+  - `localhost`/`127.0.0.1`: `http://<host>:8787/submit` (local `wrangler dev`)
+- The Worker (`cloudflare/dim8-contact/`) checks CORS origin, validates input,
+  verifies Turnstile, and sends mail via Resend. Submissions are not stored.
+  Allowed origins: `https://dim8labs.com`, `http://localhost:8088`,
+  `http://127.0.0.1:8088`. `/contact/` is on the production origin, so no
+  Worker change was needed.
+- **Local form testing without weakening production:** don't add port 4321
+  to the Worker's allowlist. Serve the site on an already-allowed port
+  instead, e.g. `npm run build && npx astro preview --port 8088` (or
+  `npx astro dev --port 8088`), run `npx wrangler dev --local` in
+  `cloudflare/dim8-contact/`, and follow the README's Turnstile test-key steps.
+  The production site key is not authorized for localhost, so without the
+  test key the widget shows a connection error locally; that is expected.
+- The Worker is deployed separately with Wrangler and must stay separate from
+  the Astro build unless explicitly changed. Details:
+  `cloudflare/dim8-contact/README.md`, `docs/contact-email-stack.md`.
+
+## Hosting
+
+### Branches and what each one serves (since 2026-11-12)
+
+| Git branch | Serves | Notes |
+| --- | --- | --- |
+| `production` | **The Astro site** → Amplify auto-build → `https://production.d11qruc2e34e5d.amplifyapp.com/` | The normal deployment branch. Push here to deploy |
+| `main` | **Live `dim8labs.com`** through GitHub Pages: the legacy hand-written site, plus the custom domain the two PWA project sites depend on | Frozen until cutover. Do **not** merge `production` into `main`, remove its `CNAME`, or disable Pages before the cutover; that takes `dim8labs.com` and both Play Now URLs offline |
+
+GitHub Pages settings on this repository (left enabled on purpose): source
+`main` `/` (legacy build), custom domain `dim8labs.com` (verified), HTTPS
+enforced, certificate for `dim8labs.com` and `www.dim8labs.com`. Cloudflare
+DNS points `dim8labs.com` at GitHub Pages. No Pages workflow exists.
+
+### AWS Amplify Hosting (production candidate, live on the Amplify domain)
+
+Provisioned 2026-11-12; connected to GitHub the same day. **Production DNS
+is not cut over:** `dim8labs.com` and `dimensioneightlabs.com` are not
+attached to Amplify.
+
+**Normal deployment: push to the GitHub branch `production` → Amplify
+auto-build → Amplify deploy.** Amplify builds with the repository's
+`amplify.yml`: Node 24 via `nvm`, `npm ci`, `npm run build` (including the
+static-output validator), then publishes `dist/`. Custom headers come from
+`customHttp.yml` in the repository, which matches the app-level headers in
+`infra/amplify-hosting.yml`. Keep the two in sync.
+
+| | |
+| --- | --- |
+| Amplify app | `dim8labs-site` |
+| Region | `us-east-1` (the existing DIM8 Amplify region) |
+| Branch / environment | Amplify branch `production` ← GitHub branch `production` (stage PRODUCTION, auto-build on) |
+| Temporary URL | `https://production.d11qruc2e34e5d.amplifyapp.com/` |
+| Infrastructure | CloudFormation stack `Dim8LabsSite-production` from `infra/amplify-hosting.yml` |
+| Tags | `ManagedBy=Dim8`, `Project=DIM8LabsWebsite`, `Environment=production`, `Service=Amplify` |
+| Git connection | `github.com/Dimension-Eight-Labs/dimension-eight-labs.github.io` through the AWS Amplify GitHub App (org installation). Set with `aws amplify update-app`, deliberately outside CloudFormation (see the template's ownership note) |
+
+**Recovery and fallback.** To rebuild the current commit, run
+`aws amplify start-job --app-id d11qruc2e34e5d --branch-name production
+--job-type RELEASE`. To roll back, revert and push, or add `--commit-id <sha>`
+to redeploy an earlier commit. `scripts/deploy-amplify.sh` (a zip upload of
+the local `dist/`) only works while the app has **no** Git connection,
+because Amplify rejects manual deployments for connected apps. The script
+detects this and stops. It was used for the first deployment (job 1, before
+the connection) and stays as a fallback for the disconnected case.
+
+**Infrastructure changes** (headers, rules, tags) go through the template:
+`aws cloudformation deploy --region us-east-1 --stack-name Dim8LabsSite-production --template-file infra/amplify-hosting.yml --tags ManagedBy=Dim8 Project=DIM8LabsWebsite Environment=production Service=Amplify`.
+
+Behavior verified on the Amplify domain:
+
+- Response headers mirror `customHttp.yml`: `nosniff`,
+  `strict-origin-when-cross-origin`, the restrictive `Permissions-Policy`,
+  `X-Frame-Options: DENY`, and CSP `frame-ancestors 'none'` only. There is no
+  script/connect CSP, so Turnstile and the Worker are unaffected.
+  Amplify's CDN sends `public, max-age=0, s-maxage=31536000` by default and
+  invalidates on each deployment.
+- **One rewrite rule only:** `/<*>` → `/404.html`, type `404-200`. It applies
+  only when no file exists, and serves the 404 page with a real **HTTP 404**.
+  (Type `404` was tried first; Amplify answered it with a 302 redirect to
+  `/404.html`.) There is no SPA fallback to `/index.html`.
+- `/model8-pinball/` and `/mem-block-8/` (and anything under them) return the
+  site's 404 page with HTTP 404 on the Amplify domain. Directory URLs without
+  a trailing slash (e.g. `/about`) 301-redirect to `/about/`.
+- The contact form renders and initializes, but Cloudflare Turnstile rejects
+  the `amplifyapp.com` hostname (error 110200, hostname not allowed for the
+  site key). That is expected: neither the Turnstile allowlist nor the
+  Worker origin rules were changed. End-to-end contact testing happens after
+  cutover.
+- No `CNAME` is published (`public/CNAME` was removed on the `production` branch; it stays on `main` for GitHub Pages until cutover).
+
+### ⚠ Production cutover is blocked on PWA routing
+
+A root deployment of `dim8labs.com` to Amplify would own every path, including
+`/model8-pinball/` and `/mem-block-8/`. Until there is a tested, explicit
+routing arrangement that keeps those paths served by their independent
+deployments, **do not associate `dim8labs.com` with Amplify**.
+
+Before cutover:
+
+- Confirm the actual origin of each protected PWA path (see unverified inference above).
+  **This is the blocker for attaching `dim8labs.com` to the Amplify app above.**
+- Choose and test an edge/routing approach that forwards those prefixes to
+  their origins (for example a CDN/edge router in front of both, or a
+  coordinated migration of the PWAs) — this decision is open.
+- Verify deep links, `manifest` scope, service-worker scope/updates, and asset
+  requests for each PWA.
+- Keep the Amplify rules as they are: no SPA-style fallback or catch-all
+  rewrite to `/index.html`. Unknown paths returning `404.html` with a real 404
+  status was verified on the Amplify domain (2026-11-12).
+- Test the contact form, Turnstile, and Worker CORS from the production origin.
+
+The README's "Production cutover checklist" lists the same steps.
+
+## Domains
+
+| Domain | Role | Planned behavior |
+| --- | --- | --- |
+| `dim8labs.com` | Primary, canonical | Serves the site; all canonical/OG/sitemap URLs use it |
+| `dimensioneightlabs.com` | Full-name defensive domain | Permanent redirect → `https://dim8labs.com/` (configured at the domain/edge layer later) |
+
+`dimensioneightlabs.com` must never be used as a canonical, sitemap, or
+metadata origin. No DNS changes are made from this repository.
+
+## Architectural principles
+
+- **Static-first.** Every route is prebuilt HTML; no runtime server.
+- **Minimal JavaScript.** Small vanilla scripts; pages remain readable without JS
+  (intro has `<noscript>` fallback; tabs degrade to visible panels).
+- **No framework hydration without reason.** No React/Vue/Svelte islands, no CSS frameworks.
+- **Stable public URLs.** Keep existing URLs, or add permanent redirects in the
+  same change that moves them.
+- **Products are independently deployable.** PWAs live in their own repos and
+  hosting; this site links to them and never shadows their paths.
+- **External services stay at the boundary.** The contact Worker is a separate
+  deployment reached by one HTTP endpoint.
+- **Shared components and config over copy/paste.** Identity in
+  `src/config/site.ts`; repeated UI in `src/components/`.
+- **Content not unnecessarily coupled to layout.** Today content is inline in
+  page frontmatter; moving it to data files or content collections is a
+  reasonable future step but has not been done.

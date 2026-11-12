@@ -1,0 +1,41 @@
+---
+/*
+ * Product card (Home "From the lab" now; the /products/ listing in Phase 2).
+ *
+ * Two independent actions — details on this site and Play Now on the
+ * product's own deployment — so the card is not a single stretched link.
+ * Play URLs must stay exactly as published (AGENTS.md: protected PWA paths).
+ */
+interface Props {
+  title: string;
+  summary: string;
+  platform: string;
+  status: { label: string; state: "available" | "development" | "planned" };
+  detailHref: string;
+  playHref?: string;
+  // position: optional object-position for the cropped screenshot (default: top).
+  image: { src: string; width: number; height: number; alt: string; position?: string };
+}
+
+const { title, summary, platform, status, detailHref, playHref, image } = Astro.props;
+---
+
+<article class="product-card">
+  <a class="product-card__media" href={detailHref} tabindex="-1" aria-hidden="true">
+    <img src={image.src} width={image.width} height={image.height} alt="" loading="lazy" decoding="async" style={image.position ? `object-position: ${image.position};` : undefined} />
+  </a>
+  <div class="product-card__body">
+    <div class="product-card__meta">
+      <span class={`status status--${status.state}`}><span class="status__dot" aria-hidden="true"></span>{status.label}</span>
+      <span class="product-card__platform">{platform}</span>
+    </div>
+    <h3 class="product-card__title">{title}</h3>
+    <p class="product-card__summary">{summary}</p>
+    <div class="product-card__actions">
+      <a class="dim8-link" href={detailHref} aria-label={`${title} details`}>Details →</a>
+      {playHref && (
+        <a class="dim8-link" href={playHref} target="_blank" rel="noopener noreferrer" aria-label={`Play ${title} now (opens in a new tab)`}>Play Now →</a>
+      )}
+    </div>
+  </div>
+</article>

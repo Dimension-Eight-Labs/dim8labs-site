@@ -1,0 +1,268 @@
+---
+/*
+ * Services (/services/) — what someone can hire DIM8 Labs to do.
+ *
+ * Shell page: compact header → field with five service panels, the shared
+ * Spec → Prototype → Harden → Ship process, and a short FAQ → CTA band.
+ * Examples are pulled from src/data/work.ts and src/data/products.ts so
+ * titles and links stay in sync with Work and Products. No pricing,
+ * timelines, or contractual terms are stated; the FAQ stays general.
+ *
+ * Adding a service area is one entry in `services` below: panels stack one
+ * per row, numbering and the header count are derived, and `examples` may
+ * be empty (the Examples column is then omitted rather than padded). Only
+ * link examples that genuinely demonstrate the service.
+ */
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Header from "../../components/Header.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import StepsRow from "../../components/StepsRow.astro";
+import ContactTrigger from "../../components/ContactTrigger.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { caseStudies, conceptBuilds } from "../../data/work";
+import { products } from "../../data/products";
+
+interface Example {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+const workExample = (slug: string): Example => {
+  const entry = caseStudies.find((study) => study.slug === slug)!;
+  return { label: entry.title, href: entry.href };
+};
+const productExample = (slug: string): Example => {
+  const product = products.find((item) => item.slug === slug)!;
+  return { label: product.title, href: product.detailHref };
+};
+
+const services = [
+  {
+    id: "embedded-prototypes",
+    title: "Embedded prototypes & proof-of-concepts",
+    description:
+      "From an idea or a requirements list to working hardware on the bench. We pick the parts, wire it up, write just enough firmware to prove the risky part works (or show early that it doesn't), and write down what we learned. The goal is an answer, not a finished product.",
+    deliverables: [
+      "Working prototype hardware and firmware",
+      "Wiring notes and a parts list",
+      "Architecture notes and known limitations",
+      "Bench measurements and test results",
+      "Recommendations for the next revision",
+    ],
+    examples: [workExample("bathroom-clock-v2"), workExample("absurdly-accurate-clock")],
+  },
+  {
+    id: "firmware",
+    title: "Firmware & device software",
+    description:
+      "Firmware for new or existing hardware that has to run unattended: explicit device states, bounded non-blocking work, hardware interfaces, timing, networking, and diagnostics you can actually read when something goes wrong.",
+    deliverables: [
+      "Firmware source with documented build steps",
+      "State-machine and interface documentation",
+      "Hardware interfaces such as SPI, UART / RS-232, and GPIO",
+      "Network time, Wi-Fi provisioning, and recovery behavior",
+      "A local WebUI or serial service console where it helps",
+      "Watchdog and failure-handling strategy",
+    ],
+    examples: [workExample("aac-time-bridge"), workExample("absurdly-accurate-clock")],
+  },
+  {
+    id: "web-applications",
+    title: "Web applications, PWAs & mobile apps",
+    description:
+      "Focused software for browsers, phones, and tablets. We build web applications and installable PWAs with product-style interfaces, and keep the application logic separate from the interface so the same core can move to native mobile apps when a project needs it.",
+    deliverables: [
+      "Web applications with product-style interfaces",
+      "Installable Progressive Web Apps",
+      "Mobile application interfaces for phones and tablets",
+      "Offline and local-first behavior where it's useful",
+      "Internal and business tools",
+      "Companion applications for devices and products",
+      "Application logic kept separate from the interface, with tests for the core",
+    ],
+    examples: [productExample("mem-block-8"), productExample("solitaire"), productExample("model-8-pinball")],
+  },
+  {
+    id: "machine-learning",
+    title: "Machine learning, computer vision & AI systems",
+    description:
+      "Machine learning attached to something real: a camera, a sensor, a device, or an existing workflow. Computer vision, classification and detection, and local or edge inference, built into web, mobile, or embedded software and checked against real data.",
+    deliverables: [
+      "Computer vision and image-analysis prototypes",
+      "Detection and classification pipelines",
+      "Local or edge inference integration",
+      "Model-backed features in web, mobile, or embedded applications",
+      "Sensor and ML proof-of-concepts",
+      "Data preparation and inference workflows",
+      "Notes on accuracy, limits, and known failure cases",
+    ],
+    // No current public project demonstrates this service yet; add examples when one does.
+    examples: [],
+  },
+  {
+    id: "small-business-websites",
+    title: "Small-business websites",
+    description:
+      "Straightforward websites for businesses that need to be found and contacted: a clear content structure, fast pages on phones, a working contact path, and a setup that stays maintainable after launch.",
+    deliverables: [
+      "A responsive site built for phones first",
+      "Content structure for services, hours, and location",
+      "A contact or inquiry flow",
+      "Hosting, domain, and deployment setup",
+      "SEO foundations: titles, descriptions, sitemap, structured data",
+      "Handoff notes for future updates",
+    ],
+    examples: conceptBuilds.map((build) => ({ label: build.title, href: build.href, external: true })),
+    examplesNote: "Concept builds: self-initiated demonstration sites, not client engagements.",
+  },
+] as const satisfies readonly {
+  id: string;
+  title: string;
+  description: string;
+  deliverables: readonly string[];
+  /** May be empty; the Examples column is then omitted. */
+  examples: readonly Example[];
+  examplesNote?: string;
+}[];
+
+const steps = [
+  {
+    title: "Spec",
+    text: "What it has to do, what it must never do, and how we'll both know it works. Interfaces, constraints, and failure cases get written down before anything is built.",
+  },
+  {
+    title: "Prototype",
+    text: "The riskiest part gets built first, on the bench or in the browser, with real hardware and real data. Cheap to change, quick to learn from.",
+  },
+  {
+    title: "Harden",
+    text: "The unglamorous part: failure handling, watchdogs and recovery, bounded retries, and measurements that show it behaves the way it should.",
+  },
+  {
+    title: "Ship",
+    text: "Reproducible builds, documentation, and a handoff someone else can maintain, including notes on anything known to be unfinished.",
+  },
+];
+
+const faq = [
+  {
+    question: "How big does a project need to be?",
+    answer:
+      "Small, well-defined projects are welcome: a single board, a firmware fix, or a five-page website is a reasonable place to start. Larger projects begin with the spec stage.",
+  },
+  {
+    question: "Can you work from existing hardware, code, or a site?",
+    answer:
+      "Yes. Existing boards, firmware, and websites are a normal starting point. The first step is reading what's there and writing down how it actually behaves.",
+  },
+  {
+    question: "Who owns the work?",
+    answer: "Ownership and licensing are settled for each project before work starts.",
+  },
+  {
+    question: "Can the result be open source?",
+    answer:
+      "It can. Several DIM8 projects are public on GitHub. Whether yours is open or private is decided with you up front.",
+  },
+  {
+    question: "What if the idea is ridiculous?",
+    answer: "Then it's in the right place. Ridiculous ideas get the same spec, prototype, and hardening as serious ones.",
+  },
+];
+---
+
+<SiteLayout
+  title="Services — DIM8 Labs"
+  description="Hire DIM8 Labs for embedded prototypes, firmware and device software, web applications, PWAs and mobile apps, machine learning and computer vision systems, and small-business websites."
+  bodyClass="shell-page"
+  scripts={["/js/interior.js"]}
+>
+  <a class="dim8-link skip-link" href="#main-content">Skip to content →</a>
+  <Header currentPage="services" />
+  <main id="main-content" tabindex="-1">
+    <PageHeader
+      eyebrow="Services"
+      title="What you can hire DIM8 Labs to do."
+      lede="From a bench prototype to a small-business website. Every project goes through the same four stages."
+      meta={[`${services.length} service areas`, "Spec → Prototype → Harden → Ship"]}
+    />
+
+    <div class="field">
+      <section class="field-section" aria-label="Service areas">
+        <div class="field-section__inner container">
+          <div class="service-list">
+            {services.map((service, index) => (
+              <article id={service.id} class="service" aria-labelledby={`${service.id}-title`}>
+                <div class="service__intro">
+                  <p class="service__index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</p>
+                  <h2 id={`${service.id}-title`} class="service__title">{service.title}</h2>
+                  <p class="service__description">{service.description}</p>
+                  <ContactTrigger variant="secondary" compact />
+                </div>
+                <div class="service__detail">
+                  <div class="service__group">
+                    <h3 class="eyebrow">Typical deliverables</h3>
+                    <ul class="service__list">
+                      {service.deliverables.map((item) => <li>{item}</li>)}
+                    </ul>
+                  </div>
+                  {service.examples.length > 0 && (
+                  <div class="service__group">
+                    <h3 class="eyebrow">{"examplesNote" in service ? "Examples (concept builds)" : "Examples"}</h3>
+                    <ul class="service__examples">
+                      {service.examples.map((example) => (
+                        <li>
+                          {"external" in example && example.external ? (
+                            <a class="dim8-link" href={example.href} target="_blank" rel="noopener noreferrer" aria-label={`${example.label} — live site (opens in a new tab)`}>{example.label} ↗</a>
+                          ) : (
+                            <a class="dim8-link" href={example.href}>{example.label} →</a>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                    {"examplesNote" in service && <p class="service__note">{service.examplesNote}</p>}
+                  </div>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="field-section" aria-labelledby="engagement-title">
+        <div class="field-section__inner container">
+          <SectionHeading
+            id="engagement-title"
+            eyebrow="How an engagement works"
+            title="Spec → Prototype → Harden → Ship"
+            lede="The same four stages for every service, scaled to the size of the job."
+          />
+          <StepsRow label="Engagement stages" steps={steps} />
+        </div>
+      </section>
+
+      <section class="field-section" aria-labelledby="faq-title">
+        <div class="field-section__inner rail container">
+          <SectionHeading id="faq-title" eyebrow="FAQ" title="Common questions" />
+          <dl class="faq">
+            {faq.map((item) => (
+              <div class="faq__item">
+                <dt>{item.question}</dt>
+                <dd>{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <CtaBand
+      id="cta-title"
+      lines={["Have a serious problem?", "Or a ridiculous one?"]}
+      text="Embedded, firmware, or web. Tell us what it needs to do."
+    />
+  </main>
+</SiteLayout>

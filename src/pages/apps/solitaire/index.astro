@@ -1,0 +1,33 @@
+---
+/*
+ * DIM8 Solitaire: Klondike — product detail (/apps/solitaire/).
+ * Header, actions, platform line and screenshots: src/data/products.ts via
+ * ProductDetailLayout. Privacy claims here are documented by the product
+ * (no ads, accounts, leaderboards, tracking, or data collection).
+ */
+import ProductDetailLayout from "../../../layouts/ProductDetailLayout.astro";
+import DetailSection from "../../../components/detail/DetailSection.astro";
+---
+
+<ProductDetailLayout
+  slug="solitaire"
+  description="DIM8 Solitaire: Klondike is classic Klondike solitaire as an installable web app: draw-one or draw-three, multiple themes, offline play, and no ads, accounts, or tracking."
+  facts={[
+    { label: "Game", value: "Classic Klondike Solitaire" },
+    { label: "Modes", value: "Draw-one and draw-three" },
+    { label: "Themes", value: "Multiple visual themes, including classic green felt and DIM8 dark" },
+    { label: "Offline", value: "Supported after the initial load and caching complete" },
+    { label: "Privacy", value: "No ads, accounts, leaderboards, tracking, or data collection" },
+    { label: "Install", value: "Add to Home Screen from Safari or Chrome", href: "#install" },
+  ]}
+  installIntro="These steps install the current web app. The planned native iOS and Android apps are not yet available."
+  offlineNote="After the initial load and caching complete, DIM8 Solitaire supports offline play."
+>
+  <DetailSection id="about-title" eyebrow="The game" title="The game, without the nonsense">
+    <p>No ads. No accounts. No leaderboards. No tracking. No data collection. Play online or install it as a Progressive Web App and enjoy it offline.</p>
+  </DetailSection>
+
+  <DetailSection id="future-title" eyebrow="What’s next" title="Future improvements">
+    <p>Additional victory animations and celebrations.</p>
+  </DetailSection>
+</ProductDetailLayout>

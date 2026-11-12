@@ -1,0 +1,35 @@
+---
+/*
+ * One section of a detail page inside the display field. By default it uses
+ * the rail layout (heading in a sticky left column, content right); `wide`
+ * puts the heading above full-width content for diagrams, galleries and
+ * step rows. Body typography: .detail-body in system.css.
+ *
+ * In-page links must target the section (`anchor`), not the heading: in the
+ * rail layout the heading is sticky, so scrolling to it can leave the start
+ * of the section body under the sticky site header. html's
+ * scroll-padding-top (system.css) then clears the header.
+ */
+import SectionHeading from "../SectionHeading.astro";
+
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  lede?: string;
+  wide?: boolean;
+  /** Section id for in-page links (e.g. "install" → href="#install"). */
+  anchor?: string;
+}
+
+const { id, eyebrow, title, lede, wide = false, anchor } = Astro.props;
+---
+
+<section id={anchor} class="field-section" aria-labelledby={id}>
+  <div class:list={["field-section__inner container", wide ? "detail-wide" : "rail"]}>
+    <SectionHeading id={id} eyebrow={eyebrow} title={title} lede={lede} />
+    <div class="detail-body">
+      <slot />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,110 @@
+---
+/*
+ * Product detail shell (Design Pass 4).
+ *
+ *   black DetailHeader (Available, platform line, Play Now ↗, Source ↗)
+ *   → display field: screenshot pair + product spec panel, then the page's
+ *     own product-specific sections (slot), then PWA install steps
+ *   → previous / next product, ← All products
+ *   → footer
+ *
+ * Title, description, URLs, platform states and screenshots come from
+ * src/data/products.ts, so Play Now / Source can never drift from the
+ * Products page. playHref values are published URLs; Model 8 Pinball and
+ * Mem Block 8 are independently hosted PWAs (AGENTS.md: protected paths).
+ * Availability language only: "Available", never development-state labels.
+ */
+import SiteLayout from "./SiteLayout.astro";
+import Header from "../components/Header.astro";
+import DetailHeader from "../components/detail/DetailHeader.astro";
+import DetailNav from "../components/detail/DetailNav.astro";
+import DetailSection from "../components/detail/DetailSection.astro";
+import SpecPanel, { type SpecItem } from "../components/detail/SpecPanel.astro";
+import InstallTabs from "../components/detail/InstallTabs.astro";
+import PlatformLine from "../components/PlatformLine.astro";
+import { products } from "../data/products";
+
+interface Props {
+  slug: string;
+  description: string;
+  /** Product-specific facts for the spec panel (Source is appended). */
+  facts: SpecItem[];
+  /** Install section intro line. */
+  installIntro: string;
+  /** Offline behavior, only where the product documents it. */
+  offlineNote?: string;
+}
+
+const { slug, description, facts, installIntro, offlineNote } = Astro.props;
+const product = products.find((item) => item.slug === slug);
+if (!product) throw new Error(`ProductDetailLayout: unknown product "${slug}"`);
+
+const sourceLabel = product.sourceHref.replace(/^https:\/\/github\.com\//, "github.com/");
+const specItems: SpecItem[] = [...facts, { label: "Source", value: sourceLabel, href: product.sourceHref, external: true }];
+const productNavItems = products.map((item) => ({ slug: item.slug, title: item.title, href: item.detailHref }));
+---
+
+<SiteLayout
+  title={`${product.title} — DIM8 Labs`}
+  description={description}
+  bodyClass="shell-page detail-page"
+  image={product.cardImage.src}
+  imageAlt={product.screenshots[0].alt}
+  imageWidth={product.cardImage.width}
+  imageHeight={product.cardImage.height}
+  styles={[]}
+  scripts={["/js/interior.js", "/js/apps.js"]}
+>
+  <a class="dim8-link skip-link" href="#main-content">Skip to content →</a>
+  <Header currentPage="apps" />
+  <main id="main-content" tabindex="-1">
+    <DetailHeader
+      back={{ href: "/apps/", label: "Products" }}
+      eyebrow="Product · Web / Progressive Web App"
+      title={product.title}
+      lede={product.description}
+    >
+      <Fragment slot="meta">
+        <span class="status status--available"><span class="status__dot" aria-hidden="true"></span>Available</span>
+        <PlatformLine platforms={product.platforms} />
+      </Fragment>
+      <Fragment slot="actions">
+        <a class="btn btn--primary" href={product.playHref} target="_blank" rel="noopener noreferrer" aria-label={`Play ${product.title} now (opens in a new tab)`}>Play Now ↗</a>
+        <a class="btn" href={product.sourceHref} target="_blank" rel="noopener noreferrer" aria-label={`${product.title} source code on GitHub (opens in a new tab)`}>Source ↗</a>
+      </Fragment>
+    </DetailHeader>
+
+    <div class="field">
+      <section class="field-section" aria-label={`${product.title} screenshots and summary`}>
+        <div class="field-section__inner container detail-overview detail-overview--product">
+          <div class="detail-shots">
+            {product.screenshots.map((shot) => (
+              <figure class="detail-shots__item">
+                <img src={shot.src} width={shot.width} height={shot.height} alt={shot.alt} decoding="async" />
+                <figcaption>
+                  <span class="detail-shots__label">{shot.caption}</span>
+                  {shot.detail && <span class="detail-shots__detail">{shot.detail}</span>}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <SpecPanel id="product-summary-title" title="Product summary" items={specItems} />
+        </div>
+      </section>
+
+      <slot />
+
+      <DetailSection id="install-title" anchor="install" eyebrow="Install" title="Install the web app" lede={installIntro}>
+        <InstallTabs appName={product.title} url={product.playHref} offlineNote={offlineNote} />
+      </DetailSection>
+
+      <DetailNav
+        label="More products"
+        items={productNavItems}
+        current={slug}
+        kind="product"
+        back={{ href: "/apps/", label: "All products" }}
+      />
+    </div>
+  </main>
+</SiteLayout>

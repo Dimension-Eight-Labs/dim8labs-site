@@ -1,0 +1,84 @@
+---
+/*
+ * Contact (/contact/) — full-page version of the quick-contact modal.
+ *
+ * Uses the same ContactForm fields and public/js/interior.js controller, so
+ * the payload and Cloudflare Worker contract are unchanged. The modal stays
+ * available from the header and footer. No closing CTA band: this page is
+ * the destination. Social links render only from confirmed socialProfiles.
+ */
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Header from "../../components/Header.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import ContactForm from "../../components/ContactForm.astro";
+import { company, socialProfiles } from "../../config/site";
+
+const goodFits = [
+  "Embedded prototypes and proof-of-concepts",
+  "Firmware for new or existing hardware",
+  "Web applications, PWAs, and mobile apps",
+  "Machine learning and computer vision prototypes",
+  "Small-business websites",
+  "Something ridiculous that deserves to be built properly",
+];
+
+const helpful = [
+  "What it needs to do, and what it must never do",
+  "Any existing hardware, code, or site",
+  "Constraints you already know about: power, size, budget, deadlines",
+];
+---
+
+<SiteLayout
+  title="Contact — DIM8 Labs"
+  description="Start a project with DIM8 Labs: embedded prototypes, firmware, web and mobile applications, machine learning and computer vision, and small-business websites."
+  bodyClass="shell-page"
+  scripts={["/js/interior.js"]}
+>
+  <a class="dim8-link skip-link" href="#main-content">Skip to content →</a>
+  <Header currentPage="contact" />
+  <main id="main-content" tabindex="-1">
+    <PageHeader
+      eyebrow="Contact"
+      title="Start a project."
+      lede="Tell us what it needs to do. Serious or ridiculous, a short description is enough to start the conversation."
+    />
+
+    <div class="field">
+      <section class="field-section" aria-label="Contact DIM8 Labs">
+        <div class="field-section__inner contact-layout container">
+          <div class="contact-info">
+            <div class="contact-info__group">
+              <h2 class="eyebrow">Good fits</h2>
+              <ul class="contact-info__list">
+                {goodFits.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+            <div class="contact-info__group">
+              <h2 class="eyebrow">Helpful in a first message</h2>
+              <ul class="contact-info__list">
+                {helpful.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+            <div class="contact-info__group">
+              <h2 class="eyebrow">Location</h2>
+              <p>{company.location}</p>
+            </div>
+            <div class="contact-info__group">
+              <h2 class="eyebrow">Elsewhere</h2>
+              <ul class="contact-info__links">
+                {socialProfiles.map((profile) => (
+                  <li><a class="dim8-link" href={profile.url} target="_blank" rel="noopener noreferrer">{profile.label} ↗</a></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div class="contact-panel">
+            <h2 class="contact-panel__title">Send a message</h2>
+            <ContactForm idPrefix="contact-page" variant="page" />
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</SiteLayout>

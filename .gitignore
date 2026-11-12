@@ -4,6 +4,10 @@
 # Node dependencies
 node_modules/
 
+# Astro build and generated type state
+dist/
+.astro/
+
 # Editor / OS noise
 .DS_Store
 *~

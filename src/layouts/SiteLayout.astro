@@ -1,0 +1,62 @@
+---
+import ContactDialog from "../components/ContactDialog.astro";
+import Footer from "../components/Footer.astro";
+import SiteMetadata from "../components/SiteMetadata.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  bodyClass?: string;
+  styles?: string[];
+  scripts?: string[];
+  image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  ogType?: "website" | "article";
+  noIndex?: boolean;
+}
+
+const {
+  title,
+  description,
+  bodyClass,
+  styles = [],
+  scripts = [],
+  image,
+  imageAlt,
+  imageWidth,
+  imageHeight,
+  ogType,
+  noIndex,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Runs before any stylesheet or body content (used by the Home intro guard). */}
+    <slot name="head" />
+    <SiteMetadata
+      title={title}
+      description={description}
+      image={image}
+      imageAlt={imageAlt}
+      imageWidth={imageWidth}
+      imageHeight={imageHeight}
+      ogType={ogType}
+      noIndex={noIndex}
+    />
+    {/* Shared design system first; page stylesheets may build on it. */}
+    <link rel="stylesheet" href="/css/system.css" />
+    {styles.map((href) => <link rel="stylesheet" href={href} />)}
+    {scripts.map((src) => <script is:inline src={src} defer></script>)}
+  </head>
+  <body class={bodyClass}>
+    <slot />
+    <Footer />
+    <ContactDialog />
+  </body>
+</html>

@@ -1,0 +1,31 @@
+---
+/*
+ * Metric grid — recorded measurements as label / value / qualifier cells.
+ * Every value shown here must already be recorded in the project's own
+ * evidence (build output or bench record); the qualifier says which.
+ */
+interface Metric {
+  label: string;
+  value: string;
+  note?: string;
+}
+
+interface Props {
+  label: string;
+  items: Metric[];
+}
+
+const { label, items } = Astro.props;
+---
+
+<dl class="metric-grid" aria-label={label}>
+  {items.map((item) => (
+    <div class="metric-grid__item">
+      <dt>{item.label}</dt>
+      <dd>
+        <strong>{item.value}</strong>
+        {item.note && <span>{item.note}</span>}
+      </dd>
+    </div>
+  ))}
+</dl>

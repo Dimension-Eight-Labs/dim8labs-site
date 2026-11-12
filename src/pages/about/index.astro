@@ -1,0 +1,145 @@
+---
+/*
+ * About (/about/) — the company, why it exists, the engineer behind it, and
+ * how we work. Company first; the personal section is short and factual.
+ *
+ * Background facts come only from the existing résumé
+ * (public/images/document-assets/Rob_Haag_Resume.pdf) and site content.
+ * Contact details in the résumé (phone, email) are deliberately not
+ * repeated here. No "founder" framing and no portrait (AGENTS.md).
+ * This is the only page that links the résumé.
+ */
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Header from "../../components/Header.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { company } from "../../config/site";
+
+const experienceAreas = [
+  "Embedded systems",
+  "Firmware",
+  "Hardware bring-up",
+  "IoT / RFID",
+  "Linux",
+  "AWS",
+  "Networking",
+  "Web applications",
+];
+
+const principles = [
+  { title: "Specific over shiny.", text: "Part numbers, measurements, and constraints beat adjectives." },
+  { title: "Document the system.", text: "Architecture notes, state diagrams, and test results are part of the build, not cleanup afterwards." },
+  { title: "Understand the failure modes.", text: "Qualification, watchdogs, and recovery paths are designed in, then tested on purpose." },
+  { title: "Build it to be maintained.", text: "Someone else should be able to open it, build it, and fix it." },
+  { title: "No dark patterns.", text: "Software should do what it says, and nothing it doesn't." },
+  { title: "Humor is allowed. Rigor is required.", text: "A joke headline is fine, as long as the architecture diagram underneath is right." },
+];
+---
+
+<SiteLayout
+  title="About — DIM8 Labs"
+  description="DIM8 Labs is the trade name of Dimension Eight Labs LLC, an independent engineering company in Grove City, Ohio, building embedded hardware, firmware, and web and mobile software."
+  bodyClass="shell-page"
+  scripts={["/js/interior.js"]}
+>
+  <a class="dim8-link skip-link" href="#main-content">Skip to content →</a>
+  <Header currentPage="about" />
+  <main id="main-content" tabindex="-1">
+    <PageHeader
+      eyebrow="About"
+      title="An independent engineering company in Grove City, Ohio."
+      lede={`${company.tradeNameStatement} We design and build embedded hardware, firmware, and software for the web and mobile.`}
+    />
+
+    <div class="field">
+      <section class="field-section" aria-labelledby="company-title">
+        <div class="field-section__inner rail container">
+          <SectionHeading id="company-title" eyebrow="The company" title="What DIM8 Labs is" />
+          <div class="prose-block">
+            <div class="motto-block" aria-label="Motto">
+              {company.motto.map((line) => <p>{line}</p>)}
+            </div>
+            <p>
+              DIM8 Labs builds hardware, firmware, and software, from practical, requirements-driven engineering to
+              odd internal projects that got finished properly anyway. The work spans embedded systems, the firmware
+              that runs them, and the web and mobile software around them, including our own products.
+            </p>
+            <p>
+              The mark is a seven-segment 8, lit like the vacuum fluorescent displays we like working with. Eight is
+              the digit with every segment on.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="field-section" aria-labelledby="why-title">
+        <div class="field-section__inner rail container">
+          <SectionHeading id="why-title" eyebrow="Why it exists" title="Complete things, built by hand" />
+          <div class="prose-block">
+            <p>
+              The most interesting problems sit on the line between hardware and software: a clock that has to know
+              whether to trust its time source, a device that has to recover on its own, a sensor reading that needs
+              qualifying before anything acts on it. DIM8 Labs exists to take that kind of work end to end (spec,
+              bench, firmware, interface, documentation) and finish it.
+            </p>
+            <p>
+              It also exists to build things because they're interesting. A GPS-disciplined clock, a pinball table in
+              a browser, an aquarium clock that keeps an eye on the bathroom. The same discipline applies to those,
+              which is the whole point of the motto.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="field-section" aria-labelledby="engineer-title">
+        <div class="field-section__inner rail container">
+          <SectionHeading id="engineer-title" eyebrow="Experience" title="The engineer behind DIM8 Labs" />
+          <div class="prose-block">
+            <p class="person">
+              <span class="person__name">Rob Haag</span>
+              <span class="person__role">Owner &amp; Principal Engineer</span>
+            </p>
+            <p>
+              Rob has worked in software and systems since 2009: production web applications and real-time APIs, a
+              regulated healthcare application rebuilt and moved to geographically redundant AWS infrastructure,
+              IoT and RFID hardware integration, and AWS infrastructure for a year-long platform rearchitecture.
+            </p>
+            <p>
+              Since 2021 that has run alongside hands-on electrical and electronic diagnostics on vehicles and heavy
+              equipment, where the documentation is often incomplete and the answer comes from schematics, direct
+              measurement, and systematic isolation. That habit carries straight into DIM8's embedded work.
+            </p>
+            <ul class="tag-list" aria-label="Areas of experience">
+              {experienceAreas.map((area) => <li class="tag">{area}</li>)}
+            </ul>
+            <p class="person__resume">
+              <a class="btn btn--compact" href="/images/document-assets/Rob_Haag_Resume.pdf">View résumé →</a>
+              <span class="person__resume-note">PDF</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="field-section" aria-labelledby="principles-title">
+        <div class="field-section__inner rail container">
+          <SectionHeading id="principles-title" eyebrow="Principles" title="How we work, briefly" />
+          <ul class="principles">
+            {principles.map((principle) => (
+              <li class="principles__item">
+                <h3>{principle.title}</h3>
+                <p>{principle.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <CtaBand
+      id="cta-title"
+      lines={["Have a serious problem?", "Or a ridiculous one?"]}
+      text="Embedded, firmware, or web. Tell us what it needs to do."
+    />
+  </main>
+</SiteLayout>

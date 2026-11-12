@@ -1,0 +1,55 @@
+---
+/*
+ * Work card (Home featured work, Work page case studies and concept builds).
+ *
+ * The whole card is one link (the title link is stretched over the card), so
+ * keyboard and screen-reader users get a single, well-named stop per card.
+ *   lead     — spans the full grid with image and copy side by side
+ *   standard — image over copy
+ *   compact  — smaller type and padding (concept builds)
+ * External cards (live concept-build demos) open in a new tab.
+ */
+import type { WorkEntry } from "../data/work";
+
+interface Props {
+  entry: WorkEntry;
+  /** Override the entry's href (e.g. Home linking a concept build to its Work section). */
+  href?: string;
+  linkLabel?: string;
+  variant?: "lead" | "standard" | "compact";
+}
+
+const { entry, variant = "standard" } = Astro.props;
+const href = Astro.props.href ?? entry.href;
+const external = Astro.props.href ? false : entry.external === true;
+const linkLabel = Astro.props.linkLabel ?? (external ? "View live site ↗" : "Case study →");
+---
+
+<article class:list={["work-card", `work-card--${variant}`]}>
+  <div class="work-card__media">
+    <img
+      src={entry.image.src}
+      width={entry.image.width}
+      height={entry.image.height}
+      alt={entry.image.alt}
+      loading="lazy"
+      decoding="async"
+      style={entry.image.position ? `object-position: ${entry.image.position};` : undefined}
+    />
+  </div>
+  <div class="work-card__body">
+    <p class="work-card__type">{entry.type}</p>
+    <h3 class="work-card__title">
+      {external ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${entry.title} — live site (opens in a new tab)`}>{entry.title}</a>
+      ) : (
+        <a href={href}>{entry.title}</a>
+      )}
+    </h3>
+    <p class="work-card__summary">{entry.summary}</p>
+    <ul class="tag-list" aria-label={external ? "Sector" : "Technologies"}>
+      {entry.tags.map((tag) => <li class="tag">{tag}</li>)}
+    </ul>
+    <span class="work-card__more" aria-hidden="true">{linkLabel}</span>
+  </div>
+</article>

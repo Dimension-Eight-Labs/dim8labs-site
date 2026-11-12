@@ -1,0 +1,44 @@
+---
+/*
+ * Spec panel — a near-black "at a glance" panel of label/value rows.
+ * Only list facts the page (or its source repository) already supports;
+ * rows are optional per project, so no field is forced onto every page.
+ * Values with `href` render as links (external ones open in a new tab).
+ */
+export interface SpecItem {
+  label: string;
+  value: string;
+  href?: string;
+  external?: boolean;
+}
+
+interface Props {
+  id: string;
+  title?: string;
+  items: SpecItem[];
+}
+
+const { id, title = "At a glance", items } = Astro.props;
+---
+
+<div class="spec-panel" role="group" aria-labelledby={id}>
+  <h2 id={id} class="eyebrow spec-panel__title">{title}</h2>
+  <dl class="spec-panel__list">
+    {items.map((item) => (
+      <div class="spec-panel__row">
+        <dt>{item.label}</dt>
+        <dd>
+          {item.href ? (
+            item.external ? (
+              <a class="spec-panel__link" href={item.href} target="_blank" rel="noopener noreferrer">{item.value} ↗</a>
+            ) : (
+              <a class="spec-panel__link" href={item.href}>{item.value} →</a>
+            )
+          ) : (
+            item.value
+          )}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</div>

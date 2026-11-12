@@ -1,6 +1,6 @@
 # Dimension Eight Labs contact email stack
 
-This document describes the production contact path used by the Portfolio contact popup. The website remains static: GitHub Pages serves the UI, while a Cloudflare Worker handles validation and connects Turnstile to Resend. The Worker does not store submissions.
+This document describes the production contact path used by the Portfolio contact popup. The website remains static: GitHub Pages serves the live UI at `dim8labs.com` today (AWS Amplify takes over at the domain cutover; see `docs/ARCHITECTURE.md` → Hosting), while a Cloudflare Worker handles validation and connects Turnstile to Resend. The Worker does not store submissions.
 
 ## Architecture at a glance
 
@@ -158,7 +158,7 @@ npx wrangler secret put TURNSTILE_SECRET
 npx wrangler secret put RESEND_API_KEY
 ```
 
-Worker deployment and website publication are separate operations. A Worker deploy updates backend code/configuration. GitHub push updates version-controlled website source and may trigger GitHub Pages publication. The repository owner performs staging, commit, push, and deployment operations; do not treat a local documentation/source change as a production update.
+Worker deployment and website publication are separate operations. A Worker deploy updates backend code/configuration. A push to the `production` branch triggers an AWS Amplify build of the website, served on the Amplify domain until cutover. `main` is still what GitHub Pages publishes at `dim8labs.com`. The repository owner performs staging, commit, push, and deployment operations; do not treat a local documentation/source change as a production update.
 
 ### Secret rotation
 
@@ -191,9 +191,9 @@ At the current low contact volume, the design intent is to remain at or near zer
 
 ## Code and operations references
 
-- [Portfolio contact markup and public Turnstile site key](../portfolio/index.html)
-- [Contact dialog, endpoint selection, and browser submission flow](../js/interior.js)
-- [Contact dialog styling](../css/interior.css)
+- [Contact form markup and public Turnstile site key](../src/components/ContactForm.astro)
+- [Contact dialog, endpoint selection, and browser submission flow](../public/js/interior.js)
+- [Contact dialog styling](../public/css/system.css)
 - [Worker implementation](../cloudflare/dim8-contact/src/index.mjs)
 - [Wrangler configuration](../cloudflare/dim8-contact/wrangler.toml)
 - [Worker tests](../cloudflare/dim8-contact/test/worker.test.mjs)

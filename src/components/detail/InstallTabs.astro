@@ -1,0 +1,47 @@
+---
+/*
+ * PWA install instructions (iPhone/iPad Safari, Android Chrome) shared by
+ * the product detail pages. Progressive enhancement by public/js/apps.js:
+ * without JavaScript both panels stay visible and readable.
+ * The steps install the current web app only; native apps are planned.
+ */
+interface Props {
+  appName: string;
+  url: string;
+  offlineNote?: string;
+}
+
+const { appName, url, offlineNote } = Astro.props;
+const displayUrl = url.replace(/^https?:\/\//, "");
+---
+
+<div class="install">
+  <div class="install__tabset" data-tabset>
+    <div class="install__tabs" role="tablist" aria-label="Installation platform">
+      <button class="install__tab" id="install-ios-tab" type="button" role="tab" aria-selected="true" aria-controls="install-ios-panel" tabindex="0" data-tab>iPhone / iPad (Safari)</button>
+      <button class="install__tab" id="install-android-tab" type="button" role="tab" aria-selected="false" aria-controls="install-android-panel" tabindex="-1" data-tab>Android (Google Chrome)</button>
+    </div>
+    <section class="install__panel" id="install-ios-panel" role="tabpanel" aria-labelledby="install-ios-tab" tabindex="0" data-tab-panel>
+      <h3>Safari</h3>
+      <ol>
+        <li>Open <a href={url} target="_blank" rel="noopener noreferrer">{displayUrl}</a> in Safari.</li>
+        <li>Tap <strong>Share</strong>. On some Safari layouts, tap <strong>Page Menu</strong>, then <strong>Share</strong>.</li>
+        <li>Select <strong>Add to Home Screen</strong>.</li>
+        <li>Enable <strong>Open as Web App</strong>, if presented.</li>
+        <li>Tap <strong>Add</strong>.</li>
+      </ol>
+      <p>{appName} will appear on the Home Screen and launch as an app.</p>
+    </section>
+    <section class="install__panel" id="install-android-panel" role="tabpanel" aria-labelledby="install-android-tab" tabindex="0" data-tab-panel>
+      <h3>Google Chrome</h3>
+      <ol>
+        <li>Open <a href={url} target="_blank" rel="noopener noreferrer">{displayUrl}</a> in Chrome.</li>
+        <li>Open the three-dot menu.</li>
+        <li>Select <strong>Install and create shortcut</strong>, <strong>Install app</strong>, or <strong>Add to Home screen</strong>. The label varies by Chrome version.</li>
+        <li>Confirm installation.</li>
+      </ol>
+      <p>{appName} can then be launched from the Home Screen or app launcher.</p>
+    </section>
+  </div>
+  {offlineNote && <p class="install__note">{offlineNote}</p>}
+</div>

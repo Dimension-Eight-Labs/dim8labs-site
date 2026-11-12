@@ -1,0 +1,28 @@
+---
+/*
+ * Closing call-to-action band. The heading is two lines; the second carries
+ * the accent, echoing the motto. The action opens the shared contact dialog.
+ */
+import ContactTrigger from "./ContactTrigger.astro";
+
+interface Props {
+  id: string;
+  lines: [string, string];
+  text?: string;
+}
+
+const { id, lines, text } = Astro.props;
+---
+
+<section class="cta-band" aria-labelledby={id}>
+  <div class="cta-band__inner container">
+    <h2 id={id} class="cta-band__title">
+      <span>{lines[0]}</span>
+      <span class="cta-band__accent">{lines[1]}</span>
+    </h2>
+    <div class="cta-band__action">
+      {text && <p class="cta-band__text">{text}</p>}
+      <ContactTrigger />
+    </div>
+  </div>
+</section>
