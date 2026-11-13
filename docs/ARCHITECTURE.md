@@ -319,7 +319,7 @@ static-output validator), then publishes `dist/`. Custom headers come from
 | Production URL | `https://dim8labs.com/` (also `https://www.dim8labs.com/`) |
 | Amplify default URL | `https://production.d11qruc2e34e5d.amplifyapp.com/` |
 | Domain association | `dim8labs.com` (apex + `www` → `production`), created with `aws amplify create-domain-association`, outside CloudFormation |
-| Infrastructure | CloudFormation stack `Dim8LabsSite-production` from `infra/amplify-hosting.yml` |
+| Infrastructure | CloudFormation stack `Dim8LabsSite-production` from `infra/amplify-hosting.yml`; manages `SiteApp` (the app) and `ProductionBranch` (the `production` branch, imported 2026-11-12) |
 | Tags | `ManagedBy=Dim8`, `Project=DIM8LabsWebsite`, `Environment=production`, `Service=Amplify` |
 | Git connection | `github.com/Dimension-Eight-Labs/dimension-eight-labs.github.io` through the AWS Amplify GitHub App (org installation). Set with `aws amplify update-app`, deliberately outside CloudFormation (see the template's ownership note) |
 
@@ -332,15 +332,49 @@ because Amplify rejects manual deployments for connected apps. The script
 detects this and stops. It was used for the first deployment (job 1, before
 the connection) and stays as a fallback for the disconnected case.
 
-**Infrastructure changes** (headers, rules, tags) belong in the template:
-`aws cloudformation deploy --region us-east-1 --stack-name Dim8LabsSite-production --template-file infra/amplify-hosting.yml --tags ManagedBy=Dim8 Project=DIM8LabsWebsite Environment=production Service=Amplify`.
+**Infrastructure changes** (headers, rules, tags) belong in the template.
+Always go through a change set and read it at property level before
+executing; do not use `aws cloudformation deploy` (it executes immediately):
 
-⚠ **Known mismatch (do not run the stack until fixed):** the Amplify branch
-`production` exists but is not in the stack, while the template still
-defines it, so a deploy would try to create it again. Until the branch is
-imported into the stack, the custom rules are applied directly with
-`aws amplify update-app --custom-rules` (2026-11-12, route migration); the
-template's `CustomRules` mirror the live list exactly.
+```sh
+aws cloudformation create-change-set --region us-east-1 \
+  --stack-name Dim8LabsSite-production --change-set-name <name> \
+  --change-set-type UPDATE --template-body file://infra/amplify-hosting.yml
+aws cloudformation describe-change-set --region us-east-1 \
+  --stack-name Dim8LabsSite-production --change-set-name <name>
+```
+
+**CloudFormation state (2026-11-12).**
+
+- **Branch: resolved.** The `production` branch was recreated outside the
+  stack during the GitHub migration and has been **imported** into
+  `Dim8LabsSite-production` as `ProductionBranch` (resource import,
+  identifier = branch ARN). The import change set contained only that
+  import. Drift detection reports the branch `IN_SYNC`. It carries
+  `DeletionPolicy: Retain` and `UpdateReplacePolicy: Retain`. A stack deploy
+  no longer tries to create a duplicate branch.
+- **App rules: matched in the repository.** The live app's 23 custom rules
+  (route-migration redirects, legacy PWA-path redirects, the Home/404
+  catch-all) were applied with `aws amplify update-app --custom-rules`.
+  `infra/amplify-hosting.yml` matches them exactly, in order.
+- **Deployed `SiteApp`: known drift, left on purpose.** The stack's deployed
+  template still has the older app configuration (one catch-all rule
+  targeting `/404.html` and the old description), so drift detection reports
+  `SiteApp` as `MODIFIED`. `CustomHeaders` also shows as different, but that
+  is formatting only (Amplify returns JSON where the template has YAML; the
+  content is identical). Applying the repository template was not executed,
+  because its change set showed `Replacement=Conditional` on
+  `ProductionBranch` (see below). The live app is correct; only the stack's
+  record of it is stale.
+
+⚠ **`Replacement=Conditional` on `ProductionBranch`.** The branch's `AppId`
+is `!GetAtt SiteApp.AppId`, and `AppId` is create-only. Any change set that
+modifies `SiteApp` therefore lists `ProductionBranch` as `Modify`,
+`Replacement=Conditional` (`AppId`, evaluation `Dynamic`), even when
+`SiteApp` itself is `Replacement=False`. **Do not execute such a change set
+without reviewing it property by property.** Do not "fix" this by replacing
+the `GetAtt` with the literal app ID: CloudFormation reported that as
+`Replacement=True` even though the value is the same.
 
 Behavior verified on the Amplify domain:
 
@@ -368,8 +402,7 @@ URLs, and the legacy `dim8labs.com/model8-pinball/` and `/mem-block-8/` paths
 301 to them (explicit prefix rules, ahead of the catch-all).
 
 Still open: the `dimensioneightlabs.com` redirect (Cloudflare), the
-CloudFormation branch mismatch above, and whether `www` should 301 to the
-apex. See the README's checklist.
+known `SiteApp` drift above, and whether `www` should 301 to the apex. See the README's checklist.
 
 ## Domains
 

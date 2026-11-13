@@ -63,6 +63,6 @@ The Amplify app (`dim8labs-site`, `us-east-1`, branch `production`) is provision
 - ~~Route migration~~ Done 2026-11-12: `/work/`, `/products/`; old `/portfolio/`, `/apps/`, `/website-examples/` URLs 301 (table in `docs/ARCHITECTURE.md` → Redirects).
 - Test the contact dialog, Turnstile, and Worker from `https://dim8labs.com`.
 - ~~Associate `dim8labs.com` with Amplify~~ Done 2026-11-12 (apex + `www`). Open: decide whether `www` should 301 to the apex.
-- Fix the CloudFormation mismatch (import the `production` branch into the stack) before running the stack again.
+- ~~Import the `production` branch into the stack~~ Done 2026-11-12 (branch drift resolved). Known, intentional `SiteApp` drift remains; read `docs/ARCHITECTURE.md` → CloudFormation state before any stack change.
 - Configure `dimensioneightlabs.com` as a permanent redirect to `https://dim8labs.com/`.
 - Verify sitemap/robots, icons, page metadata, and Play Now links after cutover.

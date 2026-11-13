@@ -1,8 +1,8 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
   DIM8 Labs website (Astro static site) on AWS Amplify Hosting. Auto-builds
-  from the GitHub branch "production"; no custom domain (dim8labs.com is NOT
-  attached - see docs/ARCHITECTURE.md -> Hosting).
+  from the GitHub branch "production"; serves dim8labs.com through a domain
+  association managed outside this stack (see docs/ARCHITECTURE.md -> Hosting).
 
 # ---------------------------------------------------------------------------
 # What this stack owns
@@ -10,6 +10,13 @@ Description: >-
 #   - one branch (production), auto-build ON: each push to the GitHub branch
 #     "production" builds with amplify.yml (npm ci, npm run build) and
 #     publishes dist/. scripts/deploy-amplify.sh remains a manual fallback.
+#     The branch was recreated outside the stack during the GitHub migration
+#     and IMPORTED into it on 2026-11-12 (resource import, identifier = the
+#     branch ARN). It is retained on delete/replace; see ProductionBranch.
+#   - Known drift: the stack's deployed SiteApp still has the older app
+#     configuration; this file matches the LIVE app. Any SiteApp change shows
+#     ProductionBranch as Replacement=Conditional (AppId is a GetAtt). Review
+#     every change set at property level; docs/ARCHITECTURE.md -> Hosting.
 #
 # Ownership boundary (deliberate)
 #   - The Git connection (Repository + GitHub App authorization) is NOT in
@@ -31,11 +38,11 @@ Description: >-
 #     site. The catch-all below keeps a real 404 status and sits after the
 #     explicit PWA-path redirects, so it cannot capture them.
 #
-# Deploy / update (Rob or an authorized agent):
-#   aws cloudformation deploy --region us-east-1 \
-#     --stack-name Dim8LabsSite-production \
-#     --template-file infra/amplify-hosting.yml \
-#     --tags ManagedBy=Dim8 Project=DIM8LabsWebsite Environment=production Service=Amplify
+# Update (Rob or an authorized agent): create a change set, read it at
+# property level, then execute. Do not use `aws cloudformation deploy`.
+#   aws cloudformation create-change-set --region us-east-1 \
+#     --stack-name Dim8LabsSite-production --change-set-name <name> \
+#     --change-set-type UPDATE --template-body file://infra/amplify-hosting.yml
 #
 # Keep CustomHeaders in sync with customHttp.yml (used once the app builds
 # from Git) and BuildSpec in sync with amplify.yml.
@@ -46,7 +53,7 @@ Resources:
     Type: AWS::Amplify::App
     Properties:
       Name: dim8labs-site
-      Description: DIM8 Labs company website (Astro static). Manual deploys of dist/; production DNS not attached.
+      Description: DIM8 Labs company website (Astro static). Builds from GitHub branch production; serves dim8labs.com.
       Platform: WEB
       # Same commands as amplify.yml, so a later Git connection builds identically.
       BuildSpec: |
@@ -180,14 +187,30 @@ Resources:
         - { Key: Environment, Value: production }
         - { Key: Service, Value: Amplify }
 
+  # The live production branch (serves dim8labs.com). Imported into this stack
+  # on 2026-11-12; properties below are exactly what the live branch had at
+  # import (Framework and the three AMPLIFY_* / USER_BRANCH variables were set
+  # by Amplify when the branch was connected from the console).
+  # Retain on delete AND on replacement: AppId and BranchName are create-only,
+  # so a careless edit to either would otherwise make CloudFormation create a
+  # new branch and delete this one, dropping the dim8labs.com mapping and the
+  # deployment history. With Retain the old branch survives such a mistake.
   ProductionBranch:
     Type: AWS::Amplify::Branch
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
     Properties:
       AppId: !GetAtt SiteApp.AppId
       BranchName: production
-      Description: Production candidate, built from GitHub branch "production"; Amplify default domain until DNS cutover.
       Stage: PRODUCTION
+      Framework: Astro
       EnableAutoBuild: true
+      EnablePerformanceMode: false
+      EnablePullRequestPreview: false
+      EnvironmentVariables:
+        - { Name: AMPLIFY_BACKEND_APP_ID, Value: d11qruc2e34e5d }
+        - { Name: AMPLIFY_BACKEND_PULL_ONLY, Value: "true" }
+        - { Name: USER_BRANCH, Value: production }
       Tags:
         - { Key: ManagedBy, Value: Dim8 }
         - { Key: Project, Value: DIM8LabsWebsite }
@@ -203,3 +226,5 @@ Outputs:
     Value: !GetAtt SiteApp.DefaultDomain
   BranchUrl:
     Value: !Sub "https://production.${SiteApp.DefaultDomain}"
+  ProductionUrl:
+    Value: https://dim8labs.com/
