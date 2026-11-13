@@ -47,10 +47,10 @@ if (!entry) throw new Error(`CaseStudyLayout: unknown case study "${slug}"`);
   scripts={["/js/interior.js"]}
 >
   <a class="dim8-link skip-link" href="#main-content">Skip to content →</a>
-  <Header currentPage="portfolio" />
+  <Header currentPage="work" />
   <main id="main-content" tabindex="-1">
     <DetailHeader
-      back={{ href: "/portfolio/", label: "Work" }}
+      back={{ href: "/work/", label: "Work" }}
       eyebrow={entry.type}
       title={entry.title}
       lede={entry.summary}
@@ -70,7 +70,7 @@ if (!entry) throw new Error(`CaseStudyLayout: unknown case study "${slug}"`);
         items={caseStudies}
         current={slug}
         kind="project"
-        back={{ href: "/portfolio/", label: "All work" }}
+        back={{ href: "/work/", label: "All work" }}
         contact
       />
     </div>

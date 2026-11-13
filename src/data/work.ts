@@ -1,6 +1,6 @@
 /*
  * Work entries — the single source for project metadata shown on Home
- * (Featured work) and the Work page (/portfolio/ until the route migration).
+ * (Featured work) and the Work page (/work/).
  *
  * Long narratives stay on each case-study page; entries here carry only what
  * listings need. `categories` is stored now so filters, related projects,
@@ -53,7 +53,7 @@ export const caseStudies: WorkEntry[] = [
       height: 941,
       alt: "Absurdly Accurate Clock project visualization showing the VFD and prototype electronics on a workbench.",
     },
-    href: "/portfolio/projects/absurdly-accurate-clock/",
+    href: "/work/absurdly-accurate-clock/",
   },
   {
     slug: "aac-time-bridge",
@@ -70,7 +70,7 @@ export const caseStudies: WorkEntry[] = [
       alt: "AAC Time Bridge WebUI showing source qualification, network state, and timing diagnostics.",
       position: "center top",
     },
-    href: "/portfolio/projects/aac-time-bridge/",
+    href: "/work/aac-time-bridge/",
   },
   {
     slug: "bathroom-clock-v2",
@@ -86,14 +86,14 @@ export const caseStudies: WorkEntry[] = [
       height: 1086,
       alt: "Bathroom Clock V2 daytime aquarium scene with an octopus, clownfish, turtle, and coral reef.",
     },
-    href: "/portfolio/projects/bathroom-clock-v2/",
+    href: "/work/bathroom-clock-v2/",
   },
 ];
 
 /*
  * Concept builds: self-initiated demonstration websites, not client
- * engagements. Each links to its live demo. These also remain on
- * /website-examples/ until the route migration.
+ * engagements. Each links to its live demo. Shown in Work → Concept builds
+ * (/work/#concept-builds); the old /website-examples/ page redirects there.
  */
 export const conceptBuilds: WorkEntry[] = [
   {
@@ -167,4 +167,4 @@ export const conceptBuilds: WorkEntry[] = [
 ];
 
 /** Anchor for the Concept builds section on the Work page. */
-export const conceptBuildsHref = "/portfolio/#concept-builds";
+export const conceptBuildsHref = "/work/#concept-builds";

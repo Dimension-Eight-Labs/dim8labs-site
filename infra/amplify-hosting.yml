@@ -23,14 +23,13 @@ Description: >-
 #     is owned here; change it through this template, not the console.
 #
 # Deliberately absent
-#   - AWS::Amplify::Domain: attaching dim8labs.com is Rob's cutover step.
-#     The PWAs no longer live under dim8labs.com (they are GitHub Pages
-#     project sites under dimension-eight-labs.github.io), but this site
-#     still must not claim /model8-pinball/ or /mem-block-8/ (AGENTS.md).
-#   - SPA fallback / catch-all rewrites to /index.html: this is a static
-#     multi-page site, and a catch-all could capture the protected PWA paths.
-#     The single rule below only serves 404.html, with a real 404 status, for
-#     paths that have no file.
+#   - AWS::Amplify::Domain: dim8labs.com and www.dim8labs.com were
+#     associated with this app outside CloudFormation on 2026-11-12
+#     (aws amplify create-domain-association; DNS lives in Cloudflare). Do not
+#     add a Domain resource without importing the existing association.
+#   - SPA fallback (200 rewrite to /index.html): this is a static multi-page
+#     site. The catch-all below keeps a real 404 status and sits after the
+#     explicit PWA-path redirects, so it cannot capture them.
 #
 # Deploy / update (Rob or an authorized agent):
 #   aws cloudformation deploy --region us-east-1 \
@@ -92,14 +91,88 @@ Resources:
               - key: Cache-Control
                 value: public, max-age=31536000, immutable
       CustomRules:
-        # Applies only when no file exists for the path. "404-200" serves
-        # 404.html in place with an HTTP 404 status (verified on the Amplify
-        # domain). Plain "404" was tested first and answered with a 302
-        # redirect to /404.html (status 200), so it is not used.
-        # Note: removing this property from the template does not clear rules
-        # already on the app; set CustomRules: [] explicitly to remove them.
-        - Source: /<*>
-          Target: /404.html
+        # Order matters: Amplify applies the first matching rule.
+        # 1. Permanent redirects for the retired public routes (2026-11-12
+        #    route migration). Each has a with- and without-slash form because
+        #    the old directories no longer exist in dist/, so Amplify's own
+        #    trailing-slash redirect no longer applies to them.
+        #    /portfolio/projects/placeholder/ is deliberately NOT matched: it is
+        #    a page-level redirect stub that reads ?project= (see its source).
+        # 2. The legacy standalone PWA paths go to the GitHub Pages apps,
+        #    deep links included. The site still never generates these paths.
+        # 3. Catch-all: unknown paths serve Home (/index.html) with an HTTP 404
+        #    status ("404-200" = serve in place, status 404). This mirrors the
+        #    live rule Rob set; it is not an SPA fallback (status stays 404).
+        #    Removing this property does not clear live rules; set
+        #    CustomRules: [] explicitly to remove them.
+        - Source: "/portfolio/"
+          Target: "/work/"
+          Status: "301"
+        - Source: "/portfolio"
+          Target: "/work/"
+          Status: "301"
+        - Source: "/portfolio/projects/absurdly-accurate-clock/"
+          Target: "/work/absurdly-accurate-clock/"
+          Status: "301"
+        - Source: "/portfolio/projects/absurdly-accurate-clock"
+          Target: "/work/absurdly-accurate-clock/"
+          Status: "301"
+        - Source: "/portfolio/projects/aac-time-bridge/"
+          Target: "/work/aac-time-bridge/"
+          Status: "301"
+        - Source: "/portfolio/projects/aac-time-bridge"
+          Target: "/work/aac-time-bridge/"
+          Status: "301"
+        - Source: "/portfolio/projects/bathroom-clock-v2/"
+          Target: "/work/bathroom-clock-v2/"
+          Status: "301"
+        - Source: "/portfolio/projects/bathroom-clock-v2"
+          Target: "/work/bathroom-clock-v2/"
+          Status: "301"
+        - Source: "/apps/"
+          Target: "/products/"
+          Status: "301"
+        - Source: "/apps"
+          Target: "/products/"
+          Status: "301"
+        - Source: "/apps/solitaire/"
+          Target: "/products/solitaire/"
+          Status: "301"
+        - Source: "/apps/solitaire"
+          Target: "/products/solitaire/"
+          Status: "301"
+        - Source: "/apps/model-8-pinball/"
+          Target: "/products/model-8-pinball/"
+          Status: "301"
+        - Source: "/apps/model-8-pinball"
+          Target: "/products/model-8-pinball/"
+          Status: "301"
+        - Source: "/apps/mem-block-8/"
+          Target: "/products/mem-block-8/"
+          Status: "301"
+        - Source: "/apps/mem-block-8"
+          Target: "/products/mem-block-8/"
+          Status: "301"
+        - Source: "/website-examples/"
+          Target: "/work/#concept-builds"
+          Status: "301"
+        - Source: "/website-examples"
+          Target: "/work/#concept-builds"
+          Status: "301"
+        - Source: "/model8-pinball"
+          Target: "https://dimension-eight-labs.github.io/model8-pinball/"
+          Status: "301"
+        - Source: "/model8-pinball/<*>"
+          Target: "https://dimension-eight-labs.github.io/model8-pinball/<*>"
+          Status: "301"
+        - Source: "/mem-block-8"
+          Target: "https://dimension-eight-labs.github.io/mem-block-8/"
+          Status: "301"
+        - Source: "/mem-block-8/<*>"
+          Target: "https://dimension-eight-labs.github.io/mem-block-8/<*>"
+          Status: "301"
+        - Source: "/<*>"
+          Target: "/index.html"
           Status: "404-200"
       Tags:
         - { Key: ManagedBy, Value: Dim8 }

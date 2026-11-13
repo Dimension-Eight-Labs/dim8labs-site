@@ -50,8 +50,8 @@ than through Astro bundling, so these files are not content-hashed.
 - **`SiteMetadata.astro`** — title, description, canonical, robots noindex,
   Open Graph, X card, icons, JSON-LD (see Metadata).
 - **`Header.astro`** — logo + DIMENSION 8 LABS wordmark (links to `/`), nav
-  from `primaryNavigation` in `src/config/site.ts` (Work → `/portfolio/`,
-  Products → `/apps/`, Services → `/services/`, About → `/about/`), and a
+  from `primaryNavigation` in `src/config/site.ts` (Work → `/work/`,
+  Products → `/products/`, Services → `/services/`, About → `/about/`), and a
   "Start a project →" button that opens the contact dialog. Website Examples
   left the nav in Design Pass 3 (its content is in Work → Concept builds).
   `aria-current` via `currentPage`. Sticky at ≥ 56rem. Each page renders
@@ -100,20 +100,41 @@ define their long-form content inline; there are no content collections.
 | Route | Source | Notes |
 | --- | --- | --- |
 | `/` | `src/pages/index.astro` | Home (company front page) with the intro as an overlay; uses `SiteLayout` |
-| `/portfolio/` | `src/pages/portfolio/index.astro` | **Work** (shell page): case studies + concept builds (`#concept-builds`). Moves to `/work/` at the route migration |
-| `/portfolio/projects/absurdly-accurate-clock/` | … | Case study + interactive diagram |
-| `/portfolio/projects/aac-time-bridge/` | … | Case study + interactive diagram |
-| `/portfolio/projects/bathroom-clock-v2/` | … | Case study |
-| `/portfolio/projects/placeholder/` | … | Retired URL kept as a noindex redirect stub (`?project=2` → AAC Time Bridge, else `/portfolio/`); excluded from the sitemap |
-| `/apps/` | `src/pages/apps/index.astro` | **Products** (shell page): one panel per product. Moves to `/products/` at the route migration |
-| `/apps/solitaire/` | … | DIM8 Solitaire: Klondike detail |
-| `/apps/model-8-pinball/` | … | Model 8 Pinball detail |
-| `/apps/mem-block-8/` | … | Mem Block 8 detail |
+| `/work/` | `src/pages/work/index.astro` | **Work** (shell page): case studies + concept builds (`#concept-builds`) |
+| `/work/absurdly-accurate-clock/` | … | Case study + interactive diagram |
+| `/work/aac-time-bridge/` | … | Case study + interactive diagram |
+| `/work/bathroom-clock-v2/` | … | Case study |
+| `/products/` | `src/pages/products/index.astro` | **Products** (shell page): one panel per product |
+| `/products/solitaire/` | … | DIM8 Solitaire: Klondike detail |
+| `/products/model-8-pinball/` | … | Model 8 Pinball detail |
+| `/products/mem-block-8/` | … | Mem Block 8 detail |
 | `/services/` | `src/pages/services/index.astro` | **Services** (shell page): four service panels, engagement stages, FAQ |
 | `/about/` | `src/pages/about/index.astro` | **About** (shell page): company, why it exists, the engineer behind DIM8 Labs (the only résumé link), principles |
 | `/contact/` | `src/pages/contact/index.astro` | **Contact** (shell page): full-page contact form + info; no closing CTA band |
-| `/website-examples/` | `src/pages/website-examples/index.astro` | Shell page listing the concept builds from `work.ts` (not in nav; same entries as Work → Concept builds). Kept, without a redirect, until the route migration |
-| `/404.html` | `src/pages/404.astro` | `noIndex` |
+| `/portfolio/projects/placeholder/` | `src/pages/portfolio/projects/placeholder/index.astro` | Retired pre-Astro URL kept as a noindex redirect stub (`?project=2` → `/work/aac-time-bridge/`, else `/work/`); excluded from the sitemap. The only file left under `/portfolio/`: Amplify rules can't branch on the query string |
+| `/404.html` | `src/pages/404.astro` | `noIndex`. Not served by the current Amplify catch-all, which serves Home with a 404 status |
+
+### Redirects (Amplify custom rules, `infra/amplify-hosting.yml`)
+
+Route migration of 2026-11-12. All are HTTP 301, matched with and without the
+trailing slash, and evaluated before the catch-all:
+
+| Old URL | Redirects to |
+| --- | --- |
+| `/portfolio/` | `/work/` |
+| `/portfolio/projects/absurdly-accurate-clock/` | `/work/absurdly-accurate-clock/` |
+| `/portfolio/projects/aac-time-bridge/` | `/work/aac-time-bridge/` |
+| `/portfolio/projects/bathroom-clock-v2/` | `/work/bathroom-clock-v2/` |
+| `/apps/` | `/products/` |
+| `/apps/solitaire/` | `/products/solitaire/` |
+| `/apps/model-8-pinball/` | `/products/model-8-pinball/` |
+| `/apps/mem-block-8/` | `/products/mem-block-8/` |
+| `/website-examples/` | `/work/#concept-builds` |
+| `/model8-pinball/…` | `https://dimension-eight-labs.github.io/model8-pinball/…` (path kept) |
+| `/mem-block-8/…` | `https://dimension-eight-labs.github.io/mem-block-8/…` (path kept) |
+
+The last rule, `/<*>` → `/index.html` with status `404-200`, serves Home with
+an HTTP 404 for unknown paths.
 
 Static files also published: `/images/…` (including
 `/images/document-assets/Rob_Haag_Resume.pdf` and
@@ -129,9 +150,9 @@ Play Now and the install instructions link to these URLs, which come from
 
 | Product | Detail page (this site) | Play Now (live PWA) | Source repo |
 | --- | --- | --- | --- |
-| DIM8 Solitaire: Klondike | `/apps/solitaire/` | `https://dimension-eight-labs.github.io/klondike/` | `github.com/Dimension-Eight-Labs/klondike` |
-| Model 8 Pinball | `/apps/model-8-pinball/` | `https://dimension-eight-labs.github.io/model8-pinball/` | `github.com/Dimension-Eight-Labs/model8-pinball` |
-| Mem Block 8 | `/apps/mem-block-8/` | `https://dimension-eight-labs.github.io/mem-block-8/` | `github.com/Dimension-Eight-Labs/mem-block-8` |
+| DIM8 Solitaire: Klondike | `/products/solitaire/` | `https://dimension-eight-labs.github.io/klondike/` | `github.com/Dimension-Eight-Labs/klondike` |
+| Model 8 Pinball | `/products/model-8-pinball/` | `https://dimension-eight-labs.github.io/model8-pinball/` | `github.com/Dimension-Eight-Labs/model8-pinball` |
+| Mem Block 8 | `/products/mem-block-8/` | `https://dimension-eight-labs.github.io/mem-block-8/` | `github.com/Dimension-Eight-Labs/mem-block-8` |
 
 History: until 2026-11-12, Solitaire played at `rhaag71.github.io/klondike/`
 (the repo has since moved to the organization), and the other two appeared as
@@ -199,7 +220,7 @@ All in `src/components/SiteMetadata.astro`, fed by `SiteLayout` props.
   The placeholder redirect stub is excluded by the sitemap `filter` in
   `astro.config.mjs` (the validator enforces it).
 - **robots.txt:** allow all; `Sitemap: https://dim8labs.com/sitemap-index.xml`.
-- **404:** `src/pages/404.astro` → `dist/404.html`, noindex, links to Portfolio and Apps.
+- **404:** `src/pages/404.astro` → `dist/404.html`, noindex, links to Work and Products. (The current Amplify catch-all serves Home instead; see Hosting.)
 
 ## Build validation
 
@@ -207,17 +228,22 @@ All in `src/components/SiteMetadata.astro`, fed by `SiteLayout` props.
 build if:
 
 - `dist/model8-pinball` or `dist/mem-block-8` exists;
+- `dist/apps`, `dist/website-examples` or `dist/portfolio/index.html` exists, or
+  the sitemap contains a `/portfolio/`, `/apps/` or `/website-examples/` URL;
+- any generated HTML links (`href`/`content`) to one of those redirected routes,
+  or to a retired PWA URL;
 - `robots.txt` does not advertise the production sitemap index;
 - the sitemap index/sitemaps are empty or contain non-`https://dim8labs.com` URLs;
-- `/portfolio/`, `/apps/`, `/website-examples/`, `/services/`, `/about/`, or `/contact/` is missing from the sitemap;
+- `/`, `/work/`, `/products/`, `/services/`, `/about/`, or `/contact/` is missing from the sitemap;
 - the placeholder redirect stub appears in the sitemap;
 - any sitemap URL falls under a protected PWA path;
 - `dist/404.html` is missing;
 - Home (`dist/index.html`) lacks the intro guard, overlay, or `#main-content`,
   or redirects to `/portfolio/`.
 
-It does not check internal links or redirects. When routes are renamed, its
-required-route list must be updated together with the redirects.
+It does not test the Amplify redirects themselves (they exist only on the
+host); check them with `curl -I` after deploying. When routes are renamed,
+update its route lists together with the redirect rules.
 
 ## Contact architecture
 
@@ -272,9 +298,11 @@ depend on a custom domain. At the time of writing, Cloudflare DNS has no
 
 ### AWS Amplify Hosting (production candidate, live on the Amplify domain)
 
-Provisioned 2026-11-12; connected to GitHub the same day. **Production DNS
-is not cut over:** `dim8labs.com` and `dimensioneightlabs.com` are not
-attached to Amplify.
+Provisioned 2026-11-12; connected to GitHub the same day. **Production:**
+`dim8labs.com` and `www.dim8labs.com` are associated with this app (Amplify
+managed certificate; Cloudflare DNS, records DNS-only). `www` serves the same
+site; canonicals point to the apex. `dimensioneightlabs.com` is not attached
+(planned Cloudflare redirect).
 
 **Normal deployment: push to the GitHub branch `production` → Amplify
 auto-build → Amplify deploy.** Amplify builds with the repository's
@@ -288,7 +316,9 @@ static-output validator), then publishes `dist/`. Custom headers come from
 | Amplify app | `dim8labs-site` |
 | Region | `us-east-1` (the existing DIM8 Amplify region) |
 | Branch / environment | Amplify branch `production` ← GitHub branch `production` (stage PRODUCTION, auto-build on) |
-| Temporary URL | `https://production.d11qruc2e34e5d.amplifyapp.com/` |
+| Production URL | `https://dim8labs.com/` (also `https://www.dim8labs.com/`) |
+| Amplify default URL | `https://production.d11qruc2e34e5d.amplifyapp.com/` |
+| Domain association | `dim8labs.com` (apex + `www` → `production`), created with `aws amplify create-domain-association`, outside CloudFormation |
 | Infrastructure | CloudFormation stack `Dim8LabsSite-production` from `infra/amplify-hosting.yml` |
 | Tags | `ManagedBy=Dim8`, `Project=DIM8LabsWebsite`, `Environment=production`, `Service=Amplify` |
 | Git connection | `github.com/Dimension-Eight-Labs/dimension-eight-labs.github.io` through the AWS Amplify GitHub App (org installation). Set with `aws amplify update-app`, deliberately outside CloudFormation (see the template's ownership note) |
@@ -302,8 +332,15 @@ because Amplify rejects manual deployments for connected apps. The script
 detects this and stops. It was used for the first deployment (job 1, before
 the connection) and stays as a fallback for the disconnected case.
 
-**Infrastructure changes** (headers, rules, tags) go through the template:
+**Infrastructure changes** (headers, rules, tags) belong in the template:
 `aws cloudformation deploy --region us-east-1 --stack-name Dim8LabsSite-production --template-file infra/amplify-hosting.yml --tags ManagedBy=Dim8 Project=DIM8LabsWebsite Environment=production Service=Amplify`.
+
+⚠ **Known mismatch (do not run the stack until fixed):** the Amplify branch
+`production` exists but is not in the stack, while the template still
+defines it, so a deploy would try to create it again. Until the branch is
+imported into the stack, the custom rules are applied directly with
+`aws amplify update-app --custom-rules` (2026-11-12, route migration); the
+template's `CustomRules` mirror the live list exactly.
 
 Behavior verified on the Amplify domain:
 
@@ -313,39 +350,26 @@ Behavior verified on the Amplify domain:
   script/connect CSP, so Turnstile and the Worker are unaffected.
   Amplify's CDN sends `public, max-age=0, s-maxage=31536000` by default and
   invalidates on each deployment.
-- **One rewrite rule only:** `/<*>` → `/404.html`, type `404-200`. It applies
-  only when no file exists, and serves the 404 page with a real **HTTP 404**.
-  (Type `404` was tried first; Amplify answered it with a 302 redirect to
-  `/404.html`.) There is no SPA fallback to `/index.html`.
-- `/model8-pinball/` and `/mem-block-8/` (and anything under them) return the
-  site's 404 page with HTTP 404 on the Amplify domain. Directory URLs without
-  a trailing slash (e.g. `/about`) 301-redirect to `/about/`.
-- The contact form renders and initializes, but Cloudflare Turnstile rejects
-  the `amplifyapp.com` hostname (error 110200, hostname not allowed for the
-  site key). That is expected: neither the Turnstile allowlist nor the
-  Worker origin rules were changed. End-to-end contact testing happens after
-  cutover.
+- **Rules:** the 301 redirects listed under Redirects above, then the
+  catch-all `/<*>` → `/index.html`, type `404-200`: unknown paths serve Home
+  with a real **HTTP 404** (not an SPA fallback). (Type `404` was tried first;
+  Amplify answered it with a 302 redirect.) Directory URLs without a trailing
+  slash (e.g. `/about`) 301-redirect to `/about/`.
+- On the `amplifyapp.com` hostname, Cloudflare Turnstile rejects the contact
+  form (error 110200, hostname not allowed for the site key). That is
+  expected; the form is meant to work from `dim8labs.com`.
 - No `CNAME` is published (`public/CNAME` was removed on the `production` branch; `main` dropped its `CNAME` too, on 2026-11-12).
 
-### Production cutover
+### Production cutover (done 2026-11-12)
 
-The former blocker, PWA routing under `dim8labs.com`, no longer applies: the
-PWAs now live at their own `dimension-eight-labs.github.io` URLs and this site
-links there. Attaching `dim8labs.com` to Amplify is still Rob's step.
+`dim8labs.com` serves this Amplify app. The former PWA-routing blocker no
+longer applies: the PWAs live at their own `dimension-eight-labs.github.io`
+URLs, and the legacy `dim8labs.com/model8-pinball/` and `/mem-block-8/` paths
+301 to them (explicit prefix rules, ahead of the catch-all).
 
-Before or at cutover:
-
-- Decide what the retired `dim8labs.com/model8-pinball/` and
-  `dim8labs.com/mem-block-8/` URLs should do (old bookmarks and installed
-  PWAs used them). On Amplify they return the site's 404 today. Any redirect
-  must be an explicit, tested rule for those two prefixes only; never a
-  catch-all.
-- Keep the Amplify rules as they are: no SPA-style fallback or catch-all
-  rewrite to `/index.html`. Unknown paths returning `404.html` with a real 404
-  status was verified on the Amplify domain (2026-11-12).
-- Test the contact form, Turnstile, and Worker CORS from the production origin.
-
-The README's "Production cutover checklist" lists the same steps.
+Still open: the `dimensioneightlabs.com` redirect (Cloudflare), the
+CloudFormation branch mismatch above, and whether `www` should 301 to the
+apex. See the README's checklist.
 
 ## Domains
 

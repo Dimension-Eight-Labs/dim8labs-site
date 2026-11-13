@@ -14,8 +14,8 @@ deleted or rewritten; it remains useful source material for layout ideas.
 **Move DIM8 Labs from a personal portfolio/CV presentation to a real
 engineering-company website.**
 
-Today the intro hands off to `/portfolio/`, whose first content is "Rob Haag",
-a résumé link, and a location. The first impression is a job applicant. The
+Before the redesign, the intro handed off to `/portfolio/` (now `/work/`), whose first content is "Rob Haag",
+a résumé link, and a location. The first impression was a job applicant. The
 redesign makes the first impression a company.
 
 ## Company-first hierarchy
@@ -51,11 +51,11 @@ The mapping is a starting point for copy, not fixed classification.
 | Section | Purpose | Current equivalent |
 | --- | --- | --- |
 | **Home** | Company front door: positioning, motto, what we build, featured work, CTA | `/` (Design Pass 1, under review) |
-| **Work** | Engineering case studies and web builds that prove capability | `/portfolio/` (concept builds included; legacy `/website-examples/` kept) |
-| **Products** | DIM8's own apps, with live PWA and source links | `/apps/` |
-| **Services** | What a client can engage DIM8 Labs to do | None |
-| **About** | What DIM8 Labs is, why it exists, its roots, and the engineer behind it | Résumé link on `/portfolio/` |
-| **Contact** | Full-page contact using the existing secure form | Modal only |
+| **Work** | Engineering case studies and web builds that prove capability | `/work/` (concept builds included at `#concept-builds`) |
+| **Products** | DIM8's own apps, with live PWA and source links | `/products/` |
+| **Services** | What a client can engage DIM8 Labs to do | `/services/` |
+| **About** | What DIM8 Labs is, why it exists, its roots, and the engineer behind it | `/about/` (the only résumé link) |
+| **Contact** | Full-page contact using the existing secure form | `/contact/` plus the modal |
 
 **Lab** (bench notes, experiments, video) is optional and later. It must not
 block the redesign.
@@ -170,16 +170,18 @@ or Work.
 
 ## URL migration
 
-Planned route changes, for example:
+Done 2026-11-12 (Amplify 301 rules; table in `docs/ARCHITECTURE.md` →
+Redirects):
 
-- `/portfolio/` → `/work/` (and `/portfolio/projects/*` → `/work/*`)
-- `/apps/` → `/products/` (and `/apps/*` → `/products/*`)
-- `/website-examples/` → Web-tagged entries under `/work/`
+- `/portfolio/` → `/work/`, and each `/portfolio/projects/<slug>/` → `/work/<slug>/`
+- `/apps/` → `/products/`, and each `/apps/<product>/` → `/products/<product>/`
+- `/website-examples/` → `/work/#concept-builds`
 
+Future route changes follow the same rule: they
 must preserve every old public URL through **permanent redirects**, shipped in
 the same change as the move. No redesign pass may silently break an existing
-URL. The redirect mechanism depends on hosting (see open questions) and must be
-tested; the build validator's required-route list must be updated alongside.
+URL. Redirects are Amplify custom rules (`infra/amplify-hosting.yml`) and must be
+tested on the host; the build validator's route lists must be updated alongside.
 
 The legacy `/model8-pinball/` and `/mem-block-8/` paths are not part of any
 route migration and must not be redirected to detail pages.
@@ -301,5 +303,5 @@ GitHub Pages project sites under `dimension-eight-labs.github.io`
   About and the six detail pages were reviewed and tightened (see the pass's
   report); they still need Rob's final read. Long-form technical text on the
   case studies is unchanged.
-- **Route migration:** `/work/`, `/products/`, `/website-examples/` →
-  Work concept builds, with real permanent redirects at the hosting cutover.
+- ~~**Route migration**~~ Done 2026-11-12: `/work/`, `/products/`,
+  `/website-examples/` → `/work/#concept-builds`, with Amplify 301 redirects.

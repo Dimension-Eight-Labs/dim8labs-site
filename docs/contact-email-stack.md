@@ -173,7 +173,7 @@ Never put either secret value in `wrangler.toml`, website JavaScript/HTML, this 
 
 This procedure sends a real message and should only be run intentionally after deployment:
 
-1. Open the live Portfolio contact form at [dim8labs.com](https://dim8labs.com/portfolio/).
+1. Open the live contact form at [dim8labs.com/contact/](https://dim8labs.com/contact/).
 2. Complete Turnstile and confirm it reaches Success.
 3. Submit a small, clearly identified test message.
 4. Confirm the browser reports success.

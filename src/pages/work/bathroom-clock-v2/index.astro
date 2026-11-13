@@ -1,7 +1,7 @@
 ---
 /*
  * Bathroom Clock V2 — engineering case study
- * (/portfolio/projects/bathroom-clock-v2/).
+ * (/work/bathroom-clock-v2/).
  *
  * Shell, header and project navigation: CaseStudyLayout + src/data/work.ts.
  *
@@ -10,13 +10,13 @@
  * from this page. Resource figures are PlatformIO build measurements, not
  * runtime heap/stack observations.
  */
-import CaseStudyLayout from "../../../../layouts/CaseStudyLayout.astro";
-import DetailSection from "../../../../components/detail/DetailSection.astro";
-import SpecPanel from "../../../../components/detail/SpecPanel.astro";
-import StepsRow from "../../../../components/StepsRow.astro";
-import MetricGrid from "../../../../components/detail/MetricGrid.astro";
-import EvidenceLedger from "../../../../components/detail/EvidenceLedger.astro";
-import { caseStudies } from "../../../../data/work";
+import CaseStudyLayout from "../../../layouts/CaseStudyLayout.astro";
+import DetailSection from "../../../components/detail/DetailSection.astro";
+import SpecPanel from "../../../components/detail/SpecPanel.astro";
+import StepsRow from "../../../components/StepsRow.astro";
+import MetricGrid from "../../../components/detail/MetricGrid.astro";
+import EvidenceLedger from "../../../components/detail/EvidenceLedger.astro";
+import { caseStudies } from "../../../data/work";
 
 const entry = caseStudies.find((study) => study.slug === "bathroom-clock-v2")!;
 const imageBase = "/images/portfolio/bathroom-clock-v2";
@@ -39,7 +39,7 @@ const imageBase = "/images/portfolio/bathroom-clock-v2";
           { label: "Display", value: "2.4-inch 240 × 320 ILI9341-compatible TFT" },
           { label: "Inputs", value: "BH1750 light sensor, local service controls" },
           { label: "Audio", value: "16 kHz I²S to a MAX98357A amplifier and 8-ohm speaker" },
-          { label: "Time", value: "NTP from AAC Time Bridge, NIST fallback", href: "/portfolio/projects/aac-time-bridge/" },
+          { label: "Time", value: "NTP from AAC Time Bridge, NIST fallback", href: "/work/aac-time-bridge/" },
           { label: "Interfaces", value: "Local WebUI, serial status" },
           { label: "Status", value: "Working engineering prototype; firmware 0.1.6 candidate" },
           { label: "Source", value: "Not published" },
@@ -100,7 +100,7 @@ const imageBase = "/images/portfolio/bathroom-clock-v2";
   </DetailSection>
 
   <DetailSection id="time-title" eyebrow="Time" title="Time comes from the network, not an onboard GPS">
-    <p>The Bathroom Clock has no GPS receiver. Its preferred NTP source is <a href="/portfolio/projects/aac-time-bridge/">AAC Time Bridge</a>, the local network appliance associated with the separate <a href="/portfolio/projects/absurdly-accurate-clock/">Absurdly Accurate Clock</a> project. If AAC-BRIDGE can’t be resolved or reached after bounded attempts, firmware falls back to NIST. After syncing to NIST, it periodically retries AAC-BRIDGE so the preferred local source can resume.</p>
+    <p>The Bathroom Clock has no GPS receiver. Its preferred NTP source is <a href="/work/aac-time-bridge/">AAC Time Bridge</a>, the local network appliance associated with the separate <a href="/work/absurdly-accurate-clock/">Absurdly Accurate Clock</a> project. If AAC-BRIDGE can’t be resolved or reached after bounded attempts, firmware falls back to NIST. After syncing to NIST, it periodically retries AAC-BRIDGE so the preferred local source can resume.</p>
     <p>A successful sync sets a UTC-backed system clock. The configured POSIX timezone rule converts it to local civil time, including daylight-saving behavior. If the network drops, that clock keeps running while firmware retries its time sources. That’s software-clock holdover, not a measured claim about long-term oscillator accuracy.</p>
     <p>DAY/NIGHT scene choice is independent of occupancy monitoring hours. Firmware interpolates a compact annual sunrise/sunset reference table, applies DST from the local-time subsystem, and selects DAY from sunrise inclusive to sunset exclusive. The algorithm and host tests are in place; the reference table’s external provenance and a dedicated physical seasonal-boundary qualification remain open.</p>
   </DetailSection>

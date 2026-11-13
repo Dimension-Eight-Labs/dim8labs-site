@@ -37,7 +37,7 @@ const sitemapUrls = sitemapDocuments.flatMap((document) =>
 if (!sitemapUrls.length || sitemapUrls.some((url) => new URL(url).origin !== "https://dim8labs.com")) {
   throw new Error("Sitemap contains no production URLs or includes a non-canonical origin.");
 }
-for (const path of ["/portfolio/", "/apps/", "/website-examples/", "/services/", "/about/", "/contact/"]) {
+for (const path of ["/", "/work/", "/products/", "/services/", "/about/", "/contact/"]) {
   if (!sitemapUrls.includes(`https://dim8labs.com${path}`)) throw new Error(`Sitemap is missing required route: ${path}`);
 }
 for (const url of sitemapUrls) {
@@ -65,6 +65,30 @@ if (/location\.replace\(\s*["']\/portfolio\/["']\s*\)|url=\/portfolio\//.test(ho
 }
 
 // The retired placeholder URL is a redirect stub only and must stay out of the sitemap.
+// Final public routes (2026-11-12): /portfolio/, /apps/ and /website-examples/
+// are permanent redirects (Amplify custom rules) and must not be canonical.
+const retiredRoutePrefixes = ["/portfolio/", "/apps/", "/website-examples/"];
+for (const url of sitemapUrls) {
+  const pathname = new URL(url).pathname;
+  if (retiredRoutePrefixes.some((prefix) => pathname.startsWith(prefix))) {
+    throw new Error(`Sitemap includes retired route ${pathname}; it redirects and is not canonical.`);
+  }
+}
+for (const dir of ["apps", "website-examples"]) {
+  try {
+    await access(resolve("dist", dir));
+    throw new Error(`dist/${dir} exists; that route is now a redirect, not a page.`);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+}
+try {
+  await access(resolve("dist", "portfolio/index.html"));
+  throw new Error("dist/portfolio/index.html exists; /portfolio/ redirects to /work/.");
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
+
 if (sitemapUrls.some((url) => url.includes("/portfolio/projects/placeholder/"))) {
   throw new Error("Sitemap includes the retired placeholder redirect stub.");
 }
@@ -73,9 +97,9 @@ if (sitemapUrls.some((url) => url.includes("/portfolio/projects/placeholder/")))
 // must exist, products must keep their published Play Now / Source URLs,
 // and public product pages must not show development-state labels.
 const productDetails = {
-  "apps/solitaire": ["https://dimension-eight-labs.github.io/klondike/", "https://github.com/Dimension-Eight-Labs/klondike"],
-  "apps/model-8-pinball": ["https://dimension-eight-labs.github.io/model8-pinball/", "https://github.com/Dimension-Eight-Labs/model8-pinball"],
-  "apps/mem-block-8": ["https://dimension-eight-labs.github.io/mem-block-8/", "https://github.com/Dimension-Eight-Labs/mem-block-8"],
+  "products/solitaire": ["https://dimension-eight-labs.github.io/klondike/", "https://github.com/Dimension-Eight-Labs/klondike"],
+  "products/model-8-pinball": ["https://dimension-eight-labs.github.io/model8-pinball/", "https://github.com/Dimension-Eight-Labs/model8-pinball"],
+  "products/mem-block-8": ["https://dimension-eight-labs.github.io/mem-block-8/", "https://github.com/Dimension-Eight-Labs/mem-block-8"],
 };
 for (const [path, urls] of Object.entries(productDetails)) {
   const html = await readFile(resolve("dist", path, "index.html"), "utf8");
@@ -99,12 +123,15 @@ for (const file of htmlFiles) {
   const html = await readFile(resolve("dist", file), "utf8");
   const stale = retiredPlayUrls.find((url) => html.includes(url));
   if (stale) throw new Error(`dist/${file} links to retired PWA URL ${stale}`);
+  // Internal links and canonicals must use the final routes, not redirects.
+  const oldRoute = html.match(/(?:href|content)="(?:https:\/\/dim8labs\.com)?\/(?:portfolio|apps|website-examples)\/[^"]*"/);
+  if (oldRoute) throw new Error(`dist/${file} links to a redirected route: ${oldRoute[0]}`);
 }
 
-const memBlock = await readFile(resolve("dist", "apps/mem-block-8/index.html"), "utf8");
+const memBlock = await readFile(resolve("dist", "products/mem-block-8/index.html"), "utf8");
 if (/tetris|tetromino/i.test(memBlock)) throw new Error("Mem Block 8 page compares itself to another game.");
 for (const slug of ["absurdly-accurate-clock", "aac-time-bridge", "bathroom-clock-v2"]) {
-  await access(resolve("dist", "portfolio/projects", slug, "index.html"));
+  await access(resolve("dist", "work", slug, "index.html"));
 }
 
 await access(resolve("dist/404.html"));

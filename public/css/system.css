@@ -1078,7 +1078,7 @@ main[tabindex="-1"]:focus {
 /* ===========================================================================
  * Page shell — "bezel and display field" (Design Pass 2)
  *
- * Shared by Home, Work (/portfolio/) and Products (/apps/); later Services,
+ * Shared by Home, Work (/work/) and Products (/products/); later Services,
  * About and Contact. Pages opt in with <body class="shell-page">:
  *
  *   header (black) → hero or .page-header (black bezel)

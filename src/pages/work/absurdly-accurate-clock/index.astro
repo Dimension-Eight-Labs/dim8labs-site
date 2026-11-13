@@ -1,7 +1,7 @@
 ---
 /*
  * Absurdly Accurate Clock — engineering case study
- * (/portfolio/projects/absurdly-accurate-clock/).
+ * (/work/absurdly-accurate-clock/).
  *
  * Shell, header and project navigation: CaseStudyLayout + src/data/work.ts.
  *
@@ -11,11 +11,11 @@
  * supersede older overview transport notes. The "Notes from the bench"
  * section is Rob's first-person account and stays in his voice.
  */
-import CaseStudyLayout from "../../../../layouts/CaseStudyLayout.astro";
-import DetailSection from "../../../../components/detail/DetailSection.astro";
-import SpecPanel from "../../../../components/detail/SpecPanel.astro";
-import EvidenceLedger from "../../../../components/detail/EvidenceLedger.astro";
-import { caseStudies } from "../../../../data/work";
+import CaseStudyLayout from "../../../layouts/CaseStudyLayout.astro";
+import DetailSection from "../../../components/detail/DetailSection.astro";
+import SpecPanel from "../../../components/detail/SpecPanel.astro";
+import EvidenceLedger from "../../../components/detail/EvidenceLedger.astro";
+import { caseStudies } from "../../../data/work";
 
 const entry = caseStudies.find((study) => study.slug === "absurdly-accurate-clock")!;
 const sourceHref = "https://github.com/rhaag71/absurdly-accurate-clock";
@@ -40,7 +40,7 @@ const sourceHref = "https://github.com/rhaag71/absurdly-accurate-clock";
           { label: "Time source", value: "u-blox NEO-7-class GPS: RMC over UART0, PPS on GP2" },
           { label: "Display", value: "Posiflex PD-2200 VFD, 2 × 20, RS-232 via MAX3232" },
           { label: "Network export", value: "SPI Protocol v1 (40 bytes, CRC-32) + TIME_SYNC to an ESP32" },
-          { label: "Companion", value: "AAC Time Bridge", href: "/portfolio/projects/aac-time-bridge/" },
+          { label: "Companion", value: "AAC Time Bridge", href: "/work/aac-time-bridge/" },
           { label: "Recovery", value: "4 s RP2350 hardware watchdog" },
           { label: "Source", value: "rhaag71/absurdly-accurate-clock", href: sourceHref, external: true },
         ]}

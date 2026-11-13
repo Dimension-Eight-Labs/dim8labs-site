@@ -56,10 +56,10 @@ const productNavItems = products.map((item) => ({ slug: item.slug, title: item.t
   scripts={["/js/interior.js", "/js/apps.js"]}
 >
   <a class="dim8-link skip-link" href="#main-content">Skip to content →</a>
-  <Header currentPage="apps" />
+  <Header currentPage="products" />
   <main id="main-content" tabindex="-1">
     <DetailHeader
-      back={{ href: "/apps/", label: "Products" }}
+      back={{ href: "/products/", label: "Products" }}
       eyebrow="Product · Web / Progressive Web App"
       title={product.title}
       lede={product.description}
@@ -103,7 +103,7 @@ const productNavItems = products.map((item) => ({ slug: item.slug, title: item.t
         items={productNavItems}
         current={slug}
         kind="product"
-        back={{ href: "/apps/", label: "All products" }}
+        back={{ href: "/products/", label: "All products" }}
       />
     </div>
   </main>

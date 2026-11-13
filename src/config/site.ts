@@ -30,16 +30,16 @@ export const socialProfiles = [
 /*
  * Primary navigation, shared by the header and footer.
  *
- * Work and Products still point at /portfolio/ and /apps/; they move to
- * /work/ and /products/ (with permanent redirects) at the hosting cutover.
- * Website Examples left the nav in Design Pass 3: its content lives in Work
- * as Concept builds, and /website-examples/ stays reachable until the route
- * migration. Contact is reached through "Start a project →" (modal) and the
+ * Routes (final public structure, 2026-11-12): Work at /work/, Products at
+ * /products/. The old /portfolio/, /apps/ and /website-examples/ URLs are
+ * permanent redirects in the Amplify custom rules (infra/amplify-hosting.yml);
+ * Website Examples now lives in Work as Concept builds (/work/#concept-builds).
+ * Contact is reached through "Start a project →" (modal) and the
  * footer link to /contact/, not as a nav item.
  */
 export const primaryNavigation = [
-  { key: "portfolio", label: "Work", href: "/portfolio/" },
-  { key: "apps", label: "Products", href: "/apps/" },
+  { key: "work", label: "Work", href: "/work/" },
+  { key: "products", label: "Products", href: "/products/" },
   { key: "services", label: "Services", href: "/services/" },
   { key: "about", label: "About", href: "/about/" },
 ] as const;

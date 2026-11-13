@@ -52,15 +52,17 @@ The separate `https://dimensioneightlabs.com/` domain should eventually return a
 
 Sitemap generation is configured in `astro.config.mjs` with `@astrojs/sitemap`. `public/robots.txt` advertises `https://dim8labs.com/sitemap-index.xml`. Canonical, Open Graph, X card, icon, and Organization/WebSite JSON-LD metadata live in `src/components/SiteMetadata.astro`; per-page titles and descriptions are set with each page's `SiteLayout` props.
 
-The Amplify app (`dim8labs-site`, `us-east-1`, branch `production`) is provisioned from `infra/amplify-hosting.yml` and builds from Git (see above). It is live on its Amplify domain only; `dim8labs.com` is not attached (see `docs/ARCHITECTURE.md` → Hosting). `amplify.yml` and `customHttp.yml` hold the build spec and headers the Git build uses. The included CSP only denies framing; do not tighten script or connection policies without testing the inline intro and Cloudflare Turnstile/contact Worker flow. Immutable caching is limited to Astro's content-hashed `/_astro/` assets; public files should remain revalidatable unless their URLs are versioned.
+The Amplify app (`dim8labs-site`, `us-east-1`, branch `production`) is provisioned from `infra/amplify-hosting.yml` and builds from Git (see above). It serves `https://dim8labs.com` and `https://www.dim8labs.com` (see `docs/ARCHITECTURE.md` → Hosting). `amplify.yml` and `customHttp.yml` hold the build spec and headers the Git build uses. The included CSP only denies framing; do not tighten script or connection policies without testing the inline intro and Cloudflare Turnstile/contact Worker flow. Immutable caching is limited to Astro's content-hashed `/_astro/` assets; public files should remain revalidatable unless their URLs are versioned.
 
 ### Production cutover checklist
 
 - ~~Move the PWAs off this repository's Pages custom domain~~ Done 2026-11-12: all three are served under `dimension-eight-labs.github.io` and Play Now links there.
-- Decide whether the retired `dim8labs.com/model8-pinball/` and `dim8labs.com/mem-block-8/` URLs get explicit, tested redirects to the new URLs (prefix-specific rules only, never a catch-all).
+- ~~Redirect the retired `dim8labs.com/model8-pinball/` and `/mem-block-8/` URLs~~ Done 2026-11-12: explicit 301 prefix rules to the GitHub Pages apps.
 - Decide when to retire this repository's Pages site (it still builds `main` at `dimension-eight-labs.github.io`) and make `production` the default branch.
-- ~~Confirm Amplify's 404 handling~~ Verified on the Amplify domain: unknown paths serve `404.html` with HTTP 404 (rule `404-200`, see `infra/amplify-hosting.yml`).
+- ~~Confirm Amplify's 404 handling~~ Unknown paths serve Home with HTTP 404 (rule `404-200` → `/index.html`, see `infra/amplify-hosting.yml`).
+- ~~Route migration~~ Done 2026-11-12: `/work/`, `/products/`; old `/portfolio/`, `/apps/`, `/website-examples/` URLs 301 (table in `docs/ARCHITECTURE.md` → Redirects).
 - Test the contact dialog, Turnstile, and Worker from `https://dim8labs.com`.
-- Associate `dim8labs.com` with Amplify and verify HTTPS/canonical redirects.
+- ~~Associate `dim8labs.com` with Amplify~~ Done 2026-11-12 (apex + `www`). Open: decide whether `www` should 301 to the apex.
+- Fix the CloudFormation mismatch (import the `production` branch into the stack) before running the stack again.
 - Configure `dimensioneightlabs.com` as a permanent redirect to `https://dim8labs.com/`.
 - Verify sitemap/robots, icons, page metadata, and Play Now links after cutover.

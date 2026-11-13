@@ -1,7 +1,7 @@
 /*
  * DIM8 products — the single source for listing metadata used by Home
- * ("From the lab") and the Products page (/apps/ until the route migration).
- * Detail pages under /apps/<product>/ (ProductDetailLayout) read their
+ * ("From the lab") and the Products page (/products/).
+ * Detail pages under /products/<product>/ (ProductDetailLayout) read their
  * header, actions, platform line and screenshots from here and keep only
  * their long-form, product-specific content in the page.
  *
@@ -71,7 +71,7 @@ export const products: Product[] = [
       "No advertisements, accounts, leaderboards, tracking, or data collection.",
     ],
     platforms: standardPlatforms,
-    detailHref: "/apps/solitaire/",
+    detailHref: "/products/solitaire/",
     playHref: "https://dimension-eight-labs.github.io/klondike/",
     sourceHref: "https://github.com/Dimension-Eight-Labs/klondike",
     cardImage: { src: "/images/mobile-apps/solitaire-klondike/dim8-theme-dark.JPEG", width: 1170, height: 2124 },
@@ -105,7 +105,7 @@ export const products: Product[] = [
       "Installs from the browser on iPhone, iPad, and Android.",
     ],
     platforms: standardPlatforms,
-    detailHref: "/apps/model-8-pinball/",
+    detailHref: "/products/model-8-pinball/",
     playHref: "https://dimension-eight-labs.github.io/model8-pinball/",
     sourceHref: "https://github.com/Dimension-Eight-Labs/model8-pinball",
     cardImage: { src: "/images/mobile-apps/model-8-pinball/model-8-pinball-startScreen.jpg", width: 1170, height: 2391 },
@@ -141,7 +141,7 @@ export const products: Product[] = [
       "Works offline after the first load, with no ads, leaderboards, tracking, or data collection.",
     ],
     platforms: standardPlatforms,
-    detailHref: "/apps/mem-block-8/",
+    detailHref: "/products/mem-block-8/",
     playHref: "https://dimension-eight-labs.github.io/mem-block-8/",
     sourceHref: "https://github.com/Dimension-Eight-Labs/mem-block-8",
     // Start screen, cropped to its title block for the Home card.

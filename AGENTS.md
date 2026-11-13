@@ -93,7 +93,7 @@ Home renders at `/`; the intro is an overlay on top of it (Design Pass 1).
   away from Home.
 - There is no separate `/home/` route; the logo links to `/`.
 - `scripts/validate-static-output.mjs` fails the build if Home loses the
-  guard/overlay or reintroduces a redirect to `/portfolio/`.
+  guard/overlay or reintroduces a redirect to `/portfolio/` (now `/work/`).
 
 ## Architecture rules
 
@@ -129,13 +129,15 @@ This site still does **not** own the legacy paths `/model8-pinball/` and
 `/mem-block-8/`:
 
 - Never generate Astro pages, files, or directories at these paths.
-- Never redirect them to `/apps/*` (or future `/products/*`) detail pages.
-- Do not add catch-all rewrites/fallbacks that could capture these prefixes.
+- On Amplify they permanently redirect (custom rules) to the matching
+  GitHub Pages app, deep links included. Never point them at `/products/*`
+  detail pages.
+- Do not add catch-all rewrites/fallbacks ahead of those redirects.
 - Never change the Play Now URLs without Rob's instruction; link to the
   live PWA, never to a path on this site.
 
-Note the app *detail* pages use different slugs (`/apps/model-8-pinball/`,
-`/apps/mem-block-8/`) — those are Astro pages and are fine.
+Note the product *detail* pages use different paths (`/products/model-8-pinball/`,
+`/products/mem-block-8/`) — those are Astro pages and are fine.
 
 `scripts/validate-static-output.mjs` fails the build if `dist/` or the sitemap
 contains either protected path, or if any page links to a retired PWA URL.
@@ -148,9 +150,9 @@ Current real products (all Web/PWA available; native iOS/Android planned):
 
 | Product | Detail page (this site) | Play Now (live PWA) | Source repo |
 | --- | --- | --- | --- |
-| DIM8 Solitaire: Klondike | `/apps/solitaire/` | `https://dimension-eight-labs.github.io/klondike/` | `github.com/Dimension-Eight-Labs/klondike` |
-| Model 8 Pinball | `/apps/model-8-pinball/` | `https://dimension-eight-labs.github.io/model8-pinball/` | `github.com/Dimension-Eight-Labs/model8-pinball` |
-| Mem Block 8 | `/apps/mem-block-8/` | `https://dimension-eight-labs.github.io/mem-block-8/` | `github.com/Dimension-Eight-Labs/mem-block-8` |
+| DIM8 Solitaire: Klondike | `/products/solitaire/` | `https://dimension-eight-labs.github.io/klondike/` | `github.com/Dimension-Eight-Labs/klondike` |
+| Model 8 Pinball | `/products/model-8-pinball/` | `https://dimension-eight-labs.github.io/model8-pinball/` | `github.com/Dimension-Eight-Labs/model8-pinball` |
+| Mem Block 8 | `/products/mem-block-8/` | `https://dimension-eight-labs.github.io/mem-block-8/` | `github.com/Dimension-Eight-Labs/mem-block-8` |
 
 - Listing data lives in `src/data/products.ts` (and Work entries in
   `src/data/work.ts`); Home and the listing pages consume it. Edit there,
@@ -179,22 +181,26 @@ Current real products (all Web/PWA available; native iOS/Android planned):
 - Primary nav (`primaryNavigation` in `src/config/site.ts`): Work, Products,
   Services, About, plus "Start a project →" (opens the contact modal).
 - `/contact/` is linked from the footer and is not a nav item.
-- `/website-examples/` is out of the nav but must keep working until the
-  route migration.
-- Shell pages (`<body class="shell-page">`): Home, Work (`/portfolio/`),
-  Products (`/apps/`), Services, About, Contact, and (Design Pass 4) the
-  case-study and product detail pages via `CaseStudyLayout` /
-  `ProductDetailLayout`, plus `/website-examples/` and 404 (pre-deployment
-  polish pass). No page uses the old `main.css` / `interior.css` any more.
+- Public routes (final, 2026-11-12): `/`, `/work/`, `/work/<case-study>/`,
+  `/products/`, `/products/<product>/`, `/services/`, `/about/`, `/contact/`.
+  The former `/portfolio/…`, `/apps/…` and `/website-examples/` URLs are
+  permanent redirects in the Amplify custom rules (`infra/amplify-hosting.yml`);
+  Website Examples lives in Work → Concept builds (`/work/#concept-builds`).
+  Internal links must use the final routes, never a redirecting one (the
+  validator enforces this).
+- Shell pages (`<body class="shell-page">`): Home, Work, Products, Services,
+  About, Contact, the case-study and product detail pages via
+  `CaseStudyLayout` / `ProductDetailLayout`, and 404. No page uses the old `main.css` / `interior.css` any more.
 - The contact modal and `/contact/` share `ContactForm.astro` and one
   controller in `public/js/interior.js`. Do not change the submitted fields
   without a coordinated Worker change (Rob deploys the Worker).
 
 ## Stable URLs
 
-Existing public URLs must keep working. Any route rename (e.g. `/portfolio/` →
-`/work/`, `/apps/` → `/products/`) must ship with permanent redirects for every
-old URL in the same change. Never silently break a URL.
+Existing public URLs must keep working. Any route rename must ship with
+permanent redirects for every old URL in the same change (as the 2026-11-12
+`/portfolio/` → `/work/`, `/apps/` → `/products/` move did). Redirects live in
+the Amplify custom rules, before the catch-all. Never silently break a URL.
 
 ## Git, deployment, and infrastructure
 

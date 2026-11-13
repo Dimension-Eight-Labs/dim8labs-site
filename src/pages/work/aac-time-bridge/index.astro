@@ -1,19 +1,19 @@
 ---
 /*
  * AAC Time Bridge — engineering case study
- * (/portfolio/projects/aac-time-bridge/).
+ * (/work/aac-time-bridge/).
  *
  * Shell, header and project navigation: CaseStudyLayout + src/data/work.ts.
  * Source repository: rhaag71/aac-time-bridge. Measurements quoted here are
  * the repository's recorded results; the LAN NTP figures are a functional
  * test against one host, not an absolute UTC error measurement.
  */
-import CaseStudyLayout from "../../../../layouts/CaseStudyLayout.astro";
-import DetailSection from "../../../../components/detail/DetailSection.astro";
-import SpecPanel from "../../../../components/detail/SpecPanel.astro";
-import MetricGrid from "../../../../components/detail/MetricGrid.astro";
-import EvidenceLedger from "../../../../components/detail/EvidenceLedger.astro";
-import { caseStudies } from "../../../../data/work";
+import CaseStudyLayout from "../../../layouts/CaseStudyLayout.astro";
+import DetailSection from "../../../components/detail/DetailSection.astro";
+import SpecPanel from "../../../components/detail/SpecPanel.astro";
+import MetricGrid from "../../../components/detail/MetricGrid.astro";
+import EvidenceLedger from "../../../components/detail/EvidenceLedger.astro";
+import { caseStudies } from "../../../data/work";
 
 const entry = caseStudies.find((study) => study.slug === "aac-time-bridge")!;
 const sourceHref = "https://github.com/rhaag71/aac-time-bridge";
@@ -35,7 +35,7 @@ const sourceHref = "https://github.com/rhaag71/aac-time-bridge";
         id="bridge-spec-title"
         items={[
           { label: "Hardware", value: "NodeMCU ESP-32S / ESP-WROOM-32" },
-          { label: "Time source", value: "Absurdly Accurate Clock (Pico 2 / RP2350)", href: "/portfolio/projects/absurdly-accurate-clock/" },
+          { label: "Time source", value: "Absurdly Accurate Clock (Pico 2 / RP2350)", href: "/work/absurdly-accurate-clock/" },
           { label: "Clock interface", value: "SPI controller, mode 1, 100 kHz; AAC Protocol v1 + TIME_SYNC edge" },
           { label: "Network service", value: "NTP v3/v4 on UDP/123; stratum 1 only when qualified" },
           { label: "Interfaces", value: "Local WebUI, serial diagnostics, GPIO16 status LED" },

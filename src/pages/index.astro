@@ -41,7 +41,7 @@ const build = [
       "Proof-of-concept builds",
       "Production-oriented engineering",
     ],
-    proof: { label: "AAC Time Bridge →", href: "/portfolio/projects/aac-time-bridge/" },
+    proof: { label: "AAC Time Bridge →", href: "/work/aac-time-bridge/" },
   },
   {
     id: "build-ridiculous",
@@ -52,7 +52,7 @@ const build = [
       "An aquarium clock that sounds an alarm if someone falls asleep on the toilet",
       "Whatever is on the bench next",
     ],
-    proof: { label: "Bathroom Clock V2 →", href: "/portfolio/projects/bathroom-clock-v2/" },
+    proof: { label: "Bathroom Clock V2 →", href: "/work/bathroom-clock-v2/" },
   },
   {
     id: "build-seriously",
@@ -65,7 +65,7 @@ const build = [
       "Testing and measurement",
       "Hardening, then shipping",
     ],
-    proof: { label: "Absurdly Accurate Clock →", href: "/portfolio/projects/absurdly-accurate-clock/" },
+    proof: { label: "Absurdly Accurate Clock →", href: "/work/absurdly-accurate-clock/" },
   },
 ];
 
@@ -182,7 +182,7 @@ const capabilities = [
           </h1>
           <p class="hero__lede">{company.positioning}</p>
           <div class="hero__actions">
-            <a class="btn" href="/portfolio/">See the work →</a>
+            <a class="btn" href="/work/">See the work →</a>
             <ContactTrigger />
           </div>
         </div>
@@ -231,7 +231,7 @@ const capabilities = [
             id="work-title"
             eyebrow="Featured work"
             title="Selected work"
-            action={{ href: "/portfolio/", label: "All work →" }}
+            action={{ href: "/work/", label: "All work →" }}
           />
           <div class="work-grid">
             <WorkCard entry={leadStudy} variant="lead" />
@@ -255,7 +255,7 @@ const capabilities = [
           </div>
           <p class="method__note reveal">
             On the Absurdly Accurate Clock, that meant PPS qualification before trusting time, a hardware watchdog, and a read-only network boundary.
-            <a class="dim8-link" href="/portfolio/projects/absurdly-accurate-clock/">Read the case study →</a>
+            <a class="dim8-link" href="/work/absurdly-accurate-clock/">Read the case study →</a>
           </p>
         </div>
       </section>
@@ -268,7 +268,7 @@ const capabilities = [
             eyebrow="From the lab"
             title="Products"
             lede="Small, focused apps we design, build, and maintain ourselves. All three run in the browser and install as Progressive Web Apps."
-            action={{ href: "/apps/", label: "All products →" }}
+            action={{ href: "/products/", label: "All products →" }}
           />
           <div class="product-grid">
             {products.map((product) => (

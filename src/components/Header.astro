@@ -8,8 +8,8 @@ import ContactTrigger from "./ContactTrigger.astro";
 import { primaryNavigation, type NavigationKey } from "../config/site";
 
 interface Props {
-  // Pages outside the nav (home, contact, website-examples) highlight nothing.
-  currentPage?: NavigationKey | "home" | "contact" | "website-examples";
+  // Pages outside the nav (home, contact) highlight nothing.
+  currentPage?: NavigationKey | "home" | "contact";
 }
 
 const { currentPage } = Astro.props;

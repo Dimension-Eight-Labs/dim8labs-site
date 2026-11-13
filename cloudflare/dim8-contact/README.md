@@ -40,7 +40,7 @@ npx wrangler deploy
 
 Each secret command prompts for its value; enter secrets privately at the prompt. They are not in Wrangler configuration or source. `RESEND_API_KEY` must be an API key with permission to send from the verified Resend domain. After deployment, remove the obsolete `CONTACT_EMAIL` Email Service binding from the Worker in the Cloudflare dashboard; the Wrangler configuration no longer defines it.
 
-After deployment, test the form on `https://dim8labs.com/portfolio/` with a real Turnstile challenge and a clearly identified test message, then confirm receipt at `rob@dim8labs.com`. This is the production end-to-end check and will send a real email.
+After deployment, test the form on `https://dim8labs.com/contact/` with a real Turnstile challenge and a clearly identified test message, then confirm receipt at `rob@dim8labs.com`. This is the production end-to-end check and will send a real email.
 
 To rotate the Resend key, create a replacement key in Resend, run `npx wrangler secret put RESEND_API_KEY` from this directory and enter the new value privately, then verify delivery with an intentional production test message. Revoke the old Resend key once the replacement is confirmed. Never add either key to source control or Wrangler config.
 
