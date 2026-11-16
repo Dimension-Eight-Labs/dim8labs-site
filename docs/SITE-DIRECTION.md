@@ -100,10 +100,12 @@ on Home, and the header logo links to `/` without replaying the intro.
   - **DIM8 Solitaire: Klondike**
   - **Model 8 Pinball**
   - **Mem Block 8**
+  - **M8TRX** (loyalty-card wallet; added 2026-11-16 at `/products/m8trx/`, Web/PWA only)
 - Keep their live Play Now links, source links, and existing technical/product
-  content. All three play as independently hosted GitHub Pages PWAs under
+  content. All of them run as independently hosted GitHub Pages PWAs under
   `dimension-eight-labs.github.io`; this site must never generate the legacy
-  `/model8-pinball/` or `/mem-block-8/` paths.
+  `/model8-pinball/` or `/mem-block-8/` paths, nor M8TRX's
+  `/dim8-m8trx-loyalty-card/`.
 - Describe Mem Block 8 on its own terms; never compare it to Tetris or other
   commercial games.
 - "No ads. No accounts. No tracking." is an existing product principle worth

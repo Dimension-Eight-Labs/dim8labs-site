@@ -8,12 +8,16 @@
  * Public availability language only: every listed product is a real, usable
  * release, so listings say "Available" and never expose development-state
  * labels. Platform claims are limited to what the site already established
- * (Web/PWA available; native iOS/Android planned).
+ * (Web/PWA available; native iOS/Android planned for the three games).
+ * M8TRX lists Web/PWA only: no native release is planned or claimed for it.
  *
- * playHref values are the published live URLs: all three PWAs are GitHub
- * Pages project sites under https://dimension-eight-labs.github.io/. This
- * site must still never generate /model8-pinball/ or /mem-block-8/
+ * playHref values are the published live URLs: every PWA is a GitHub Pages
+ * project site under https://dimension-eight-labs.github.io/. This site must
+ * never generate /model8-pinball/, /mem-block-8/ or /dim8-m8trx-loyalty-card/
  * (AGENTS.md: protected paths).
+ *
+ * Array order is the public product sequence: Home, /products/ and the
+ * detail pages' previous/next navigation all follow it.
  */
 
 export interface ProductShot {
@@ -167,6 +171,45 @@ export const products: Product[] = [
         alt: "Mem Block 8 play screen with colorful cell pieces arranged in the memory well and the next piece preview above.",
         caption: "Play",
         detail: "Memory well during play.",
+      },
+    ],
+  },
+  {
+    slug: "m8trx",
+    title: "M8TRX",
+    summary:
+      "A loyalty-card wallet. Keep membership barcodes and QR codes on your device and show a clean, redrawn code at checkout.",
+    description:
+      "A loyalty and membership card wallet. Capture a card's barcode or QR code once, then show a clean, freshly drawn code at checkout.",
+    features: [
+      "Add cards by scanning with the camera, importing a screenshot or photo, or entering the value by hand.",
+      "Checkout mode shows one card at a time; swipe or use the chevrons to move between cards.",
+      "Cards stay on the device, with portable backup and restore and no accounts, ads, analytics, or cloud sync.",
+    ],
+    // Web/PWA only: M8TRX has no planned native release to list.
+    platforms: [{ name: "Web / PWA", state: "available" }],
+    detailHref: "/products/m8trx/",
+    playHref: "https://dimension-eight-labs.github.io/dim8-m8trx-loyalty-card/",
+    sourceHref: "https://github.com/Dimension-Eight-Labs/dim8-m8trx-loyalty-card",
+    // 390 × 844 screenshots supplied by the M8TRX project, kept full-frame so
+    // the bottom row of wallet tiles stays visible.
+    cardImage: { src: "/images/mobile-apps/m8trx/m8trx-wallet.jpg", width: 390, height: 844 },
+    screenshots: [
+      {
+        src: "/images/mobile-apps/m8trx/m8trx-wallet.jpg",
+        width: 390,
+        height: 844,
+        alt: "M8TRX wallet screen with eight colored loyalty-card tiles, each showing a category icon and store name, over a dark circuit-board backdrop.",
+        caption: "Wallet",
+        detail: "Wallet grid of colored card tiles.",
+      },
+      {
+        src: "/images/mobile-apps/m8trx/m8trx-checkout.jpg",
+        width: 390,
+        height: 844,
+        alt: "M8TRX checkout screen showing one loyalty card with its store name above a large barcode on white, with page dots and chevrons below.",
+        caption: "Checkout",
+        detail: "Checkout mode with a redrawn barcode.",
       },
     ],
   },

@@ -1,0 +1,50 @@
+---
+/*
+ * M8TRX — product detail (/products/m8trx/).
+ * Header, actions, platform line and screenshots: src/data/products.ts via
+ * ProductDetailLayout. Play Now targets the independently hosted PWA at
+ * https://dimension-eight-labs.github.io/dim8-m8trx-loyalty-card/ (GitHub
+ * Pages); this site never serves or proxies the app itself.
+ *
+ * Project facts are drawn from the repository README (v0.6.1) at commit
+ * 2478742dab081713a85135ec4bf1045ff14af9ed. The repository's own
+ * development label is deliberately not shown (AGENTS.md: availability
+ * language only). No native iOS/Android release is claimed or planned here.
+ */
+import ProductDetailLayout from "../../../layouts/ProductDetailLayout.astro";
+import DetailSection from "../../../components/detail/DetailSection.astro";
+---
+
+<ProductDetailLayout
+  slug="m8trx"
+  description="M8TRX is a loyalty and membership card wallet PWA from DIM8 Labs: cards stored on your device and a clean, redrawn barcode or QR code at checkout."
+  facts={[
+    { label: "Product", value: "Loyalty and membership card wallet" },
+    { label: "Add cards", value: "Scan with the camera, import a screenshot or photo, or enter manually" },
+    { label: "Checkout", value: "Clean barcode or QR presentation with card-to-card navigation" },
+    { label: "Storage", value: "Cards and wallet order stored on the device in IndexedDB" },
+    { label: "Backup", value: "Portable .m8trx export; restore adds the backed-up cards" },
+    { label: "Privacy", value: "No accounts, ads, analytics, cloud backend, or synchronization" },
+    { label: "Install", value: "Add to Home Screen from Safari or Chrome", href: "#install" },
+  ]}
+  installIntro="These steps install the current web app on iPhone, iPad, and Android."
+  offlineNote="The app is cached for offline use, and cards are stored on the device, so M8TRX keeps working without a connection."
+>
+  <DetailSection id="about-title" eyebrow="The app" title="One job: the card at the register">
+    <p>M8TRX keeps loyalty and membership cards together on your phone. Capture a card's barcode or QR code once, then show a clean, freshly drawn code at checkout. It does that one job on purpose and is available now as an installable PWA.</p>
+  </DetailSection>
+
+  <DetailSection id="wallet-title" eyebrow="Wallet and checkout" title="Wallet and checkout">
+    <ul>
+      <li>The wallet is a grid of colored tiles, each with the store name and an optional category icon. Tap a tile to open the card.</li>
+      <li>Press and hold (touch) or drag (mouse or pen) to rearrange the wallet; each tile's ⋯ menu renames, recolors, changes the icon, moves, or deletes a card.</li>
+      <li>Add a card by scanning it with the rear camera, importing a screenshot or photo, or typing the value and format by hand. Manual entries are validated, including check digits.</li>
+      <li>Checkout mode shows one card at a time with its barcode scaled to fit on white. Swipe, use the arrow keys, or tap the chevrons to move between cards; the screen is kept awake where the browser supports it.</li>
+      <li>Linear barcodes such as Code 128, UPC-A, and EAN-13 are supported alongside QR, PDF417, Data Matrix, and Aztec codes.</li>
+    </ul>
+  </DetailSection>
+
+  <DetailSection id="local-title" eyebrow="Privacy" title="Local by design">
+    <p>Cards and their order are stored on the device in IndexedDB, and barcodes are decoded in the browser. There are no accounts, advertisements, analytics, cloud backend, or synchronization, and the app loads nothing from third-party hosts. Export all cards to one portable <code>.m8trx</code> file; restoring a backup adds its cards to the wallet after a confirmation.</p>
+  </DetailSection>
+</ProductDetailLayout>

@@ -34,19 +34,20 @@ Astro writes the static output to `dist/`.
 - `public/` contains the existing CSS, minimal client-side JavaScript, images, documents, and icons. Files are copied to `dist/` without image conversion or optimization.
 - `cloudflare/dim8-contact/` contains the separately deployed contact-form Worker; it is not part of the Astro build.
 
-The live Model 8 Pinball, Mem Block 8, and other DIM8 PWAs are independently deployed from their own repositories. This website only links to them.
+The live Model 8 Pinball, Mem Block 8, M8TRX, and other DIM8 PWAs are independently deployed from their own repositories. This website only links to them.
 
 ## Production deployment
 
 **Deploying: push to the `production` branch.** AWS Amplify (app `dim8labs-site`, `us-east-1`, branch `production`) auto-builds every push with `amplify.yml`: Node 24, `npm ci`, `npm run build`, publish `dist/`. It serves the result at `https://production.d11qruc2e34e5d.amplifyapp.com/`. The `main` branch holds the legacy site, which GitHub Pages builds at `https://dimension-eight-labs.github.io/` with no custom domain. Do not merge into `main` or change its Pages settings without Rob's instruction (see `docs/ARCHITECTURE.md` → Hosting). `scripts/deploy-amplify.sh` is a fallback for when the app has no Git connection. No SSR adapter or backend is required. The primary domain and canonical origin are `https://dim8labs.com`.
 
-The three PWAs are hosted independently as GitHub Pages project sites, and Play Now links to them directly (URLs in `src/data/products.ts`):
+The product PWAs are hosted independently as GitHub Pages project sites, and Play Now links to them directly (URLs in `src/data/products.ts`):
 
 - DIM8 Solitaire: Klondike: `https://dimension-eight-labs.github.io/klondike/`
 - Model 8 Pinball: `https://dimension-eight-labs.github.io/model8-pinball/`
 - Mem Block 8: `https://dimension-eight-labs.github.io/mem-block-8/`
+- M8TRX: `https://dimension-eight-labs.github.io/dim8-m8trx-loyalty-card/`
 
-The company site still never generates `/model8-pinball/` or `/mem-block-8/` (the validator enforces this), and no page may link to the retired `dim8labs.com/model8-pinball/`, `dim8labs.com/mem-block-8/` or `rhaag71.github.io/klondike/` URLs. Do not add a broad Amplify fallback that captures those prefixes.
+The company site still never generates `/model8-pinball/`, `/mem-block-8/` or `/dim8-m8trx-loyalty-card/` (the validator enforces this), and no page may link to the retired `dim8labs.com/model8-pinball/`, `dim8labs.com/mem-block-8/` or `rhaag71.github.io/klondike/` URLs. Do not add a broad Amplify fallback that captures those prefixes.
 
 The separate `https://dimensioneightlabs.com/` domain should eventually return a permanent redirect to `https://dim8labs.com/`. Configure that redirect at the domain/edge hosting layer after confirming ownership and TLS; it is not canonical and no DNS change is part of this repository setup.
 

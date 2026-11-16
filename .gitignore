@@ -11,3 +11,7 @@ dist/
 # Editor / OS noise
 .DS_Store
 *~
+
+# Raw screenshot handoffs from product projects (sources for the optimized
+# assets under public/images/; never committed)
+image-sources/

@@ -48,7 +48,7 @@ if [[ ! -f dist/index.html ]]; then
 fi
 
 # Independently hosted PWA paths must never ship from this site (AGENTS.md).
-for protected in model8-pinball mem-block-8; do
+for protected in model8-pinball mem-block-8 dim8-m8trx-loyalty-card; do
   if [[ -e "dist/$protected" ]]; then
     echo "Refusing to deploy: dist/$protected exists (protected PWA path)." >&2
     exit 1

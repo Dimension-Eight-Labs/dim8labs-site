@@ -1,7 +1,7 @@
 import { access, readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-const protectedPaths = ["model8-pinball", "mem-block-8"];
+const protectedPaths = ["model8-pinball", "mem-block-8", "dim8-m8trx-loyalty-card"];
 for (const path of protectedPaths) {
   try {
     await access(resolve("dist", path));
@@ -37,7 +37,7 @@ const sitemapUrls = sitemapDocuments.flatMap((document) =>
 if (!sitemapUrls.length || sitemapUrls.some((url) => new URL(url).origin !== "https://dim8labs.com")) {
   throw new Error("Sitemap contains no production URLs or includes a non-canonical origin.");
 }
-for (const path of ["/", "/work/", "/products/", "/services/", "/about/", "/contact/"]) {
+for (const path of ["/", "/work/", "/products/", "/products/m8trx/", "/services/", "/about/", "/contact/"]) {
   if (!sitemapUrls.includes(`https://dim8labs.com${path}`)) throw new Error(`Sitemap is missing required route: ${path}`);
 }
 for (const url of sitemapUrls) {
@@ -100,6 +100,10 @@ const productDetails = {
   "products/solitaire": ["https://dimension-eight-labs.github.io/klondike/", "https://github.com/Dimension-Eight-Labs/klondike"],
   "products/model-8-pinball": ["https://dimension-eight-labs.github.io/model8-pinball/", "https://github.com/Dimension-Eight-Labs/model8-pinball"],
   "products/mem-block-8": ["https://dimension-eight-labs.github.io/mem-block-8/", "https://github.com/Dimension-Eight-Labs/mem-block-8"],
+  "products/m8trx": [
+    "https://dimension-eight-labs.github.io/dim8-m8trx-loyalty-card/",
+    "https://github.com/Dimension-Eight-Labs/dim8-m8trx-loyalty-card",
+  ],
 };
 for (const [path, urls] of Object.entries(productDetails)) {
   const html = await readFile(resolve("dist", path, "index.html"), "utf8");

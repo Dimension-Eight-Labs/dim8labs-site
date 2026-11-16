@@ -119,11 +119,13 @@ Output: `dist/`. Contact Worker tests (separate, no network):
 
 ## Protected independent PWA deployments
 
-The three PWAs live in separate repositories and are hosted independently as
-GitHub Pages project sites under `dimension-eight-labs.github.io` (since
-2026-11-12; they were previously reached at `rhaag71.github.io/klondike/`,
-`dim8labs.com/model8-pinball/` and `dim8labs.com/mem-block-8/`). Their live
-URLs are listed under Products below and come from `src/data/products.ts`.
+The product PWAs live in separate repositories and are hosted independently
+as GitHub Pages project sites under `dimension-eight-labs.github.io` (the
+three games since 2026-11-12; they were previously reached at
+`rhaag71.github.io/klondike/`, `dim8labs.com/model8-pinball/` and
+`dim8labs.com/mem-block-8/`; M8TRX has only ever been served from GitHub
+Pages). Their live URLs are listed under Products below and come from
+`src/data/products.ts`. Never move or proxy a PWA under `dim8labs.com`.
 
 This site still does **not** own the legacy paths `/model8-pinball/` and
 `/mem-block-8/`:
@@ -140,19 +142,24 @@ Note the product *detail* pages use different paths (`/products/model-8-pinball/
 `/products/mem-block-8/`) — those are Astro pages and are fine.
 
 `scripts/validate-static-output.mjs` fails the build if `dist/` or the sitemap
-contains either protected path, or if any page links to a retired PWA URL.
+contains either protected path (or M8TRX's `/dim8-m8trx-loyalty-card/` root,
+which this site must never generate either; it was never served from
+`dim8labs.com`, so it has no redirect), or if any page links to a retired PWA URL.
 Keep those checks; extend the lists if more independently hosted paths are
 added.
 
 ## Products
 
-Current real products (all Web/PWA available; native iOS/Android planned):
+Current real products (all Web/PWA available; native iOS/Android planned for
+the three games only; M8TRX lists Web/PWA alone). Listing order, which also
+drives previous/next navigation, is the order of this table:
 
 | Product | Detail page (this site) | Play Now (live PWA) | Source repo |
 | --- | --- | --- | --- |
 | DIM8 Solitaire: Klondike | `/products/solitaire/` | `https://dimension-eight-labs.github.io/klondike/` | `github.com/Dimension-Eight-Labs/klondike` |
 | Model 8 Pinball | `/products/model-8-pinball/` | `https://dimension-eight-labs.github.io/model8-pinball/` | `github.com/Dimension-Eight-Labs/model8-pinball` |
 | Mem Block 8 | `/products/mem-block-8/` | `https://dimension-eight-labs.github.io/mem-block-8/` | `github.com/Dimension-Eight-Labs/mem-block-8` |
+| M8TRX | `/products/m8trx/` | `https://dimension-eight-labs.github.io/dim8-m8trx-loyalty-card/` | `github.com/Dimension-Eight-Labs/dim8-m8trx-loyalty-card` |
 
 - Listing data lives in `src/data/products.ts` (and Work entries in
   `src/data/work.ts`); Home and the listing pages consume it. Edit there,
@@ -160,9 +167,10 @@ Current real products (all Web/PWA available; native iOS/Android planned):
 - Public listings use availability language only ("Available"). Do not show
   development-state labels (in development, beta, preview, prototype) unless
   Rob asks for one on a specific product. Platform claims stay limited to
-  Web/PWA available, iOS/Android planned.
+  Web/PWA available, iOS/Android planned (M8TRX: Web/PWA only; never claim
+  App Store, Google Play, or native availability).
 - "No ads / accounts / tracking" claims only where the product's own page
-  documents them (currently Solitaire and Mem Block 8, not Model 8 Pinball).
+  documents them (currently Solitaire, Mem Block 8 and M8TRX, not Model 8 Pinball).
 - Do not assume only Solitaire exists (the redesign brief is stale on this).
 - Describe Mem Block 8 entirely on its own terms. **Never mention or compare it
   to Tetris or any other commercial game.**

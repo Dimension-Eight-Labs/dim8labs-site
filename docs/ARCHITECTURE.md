@@ -11,7 +11,7 @@ not provable from this repository and must be confirmed before relying on them.
 - Canonical origin `https://dim8labs.com`, `trailingSlash: "always"`.
 - Styling and behavior are plain CSS and small vanilla JS files served from `public/`.
 - The contact form posts to a separately deployed Cloudflare Worker.
-- Model 8 Pinball and Mem Block 8 PWAs are hosted independently and are only linked.
+- The product PWAs (Solitaire, Model 8 Pinball, Mem Block 8, M8TRX) are hosted independently and are only linked.
 
 ## Repository layout
 
@@ -108,6 +108,7 @@ define their long-form content inline; there are no content collections.
 | `/products/solitaire/` | … | DIM8 Solitaire: Klondike detail |
 | `/products/model-8-pinball/` | … | Model 8 Pinball detail |
 | `/products/mem-block-8/` | … | Mem Block 8 detail |
+| `/products/m8trx/` | … | M8TRX detail |
 | `/services/` | `src/pages/services/index.astro` | **Services** (shell page): four service panels, engagement stages, FAQ |
 | `/about/` | `src/pages/about/index.astro` | **About** (shell page): company, why it exists, the engineer behind DIM8 Labs (the only résumé link), principles |
 | `/contact/` | `src/pages/contact/index.astro` | **Contact** (shell page): full-page contact form + info; no closing CTA band |
@@ -143,8 +144,9 @@ Static files also published: `/images/…` (including
 
 ### Live PWAs (independently hosted, NOT owned by this site)
 
-All three PWAs are GitHub Pages project sites (build from each repo's `main`
-`/`, no custom domain), confirmed 2026-11-12 from the GitHub Pages API.
+All product PWAs are GitHub Pages project sites (build from each repo's `main`
+`/`, no custom domain), confirmed 2026-11-12 from the GitHub Pages API for the
+three games. M8TRX was added 2026-11-16 at the URL below.
 Play Now and the install instructions link to these URLs, which come from
 `src/data/products.ts`:
 
@@ -153,6 +155,7 @@ Play Now and the install instructions link to these URLs, which come from
 | DIM8 Solitaire: Klondike | `/products/solitaire/` | `https://dimension-eight-labs.github.io/klondike/` | `github.com/Dimension-Eight-Labs/klondike` |
 | Model 8 Pinball | `/products/model-8-pinball/` | `https://dimension-eight-labs.github.io/model8-pinball/` | `github.com/Dimension-Eight-Labs/model8-pinball` |
 | Mem Block 8 | `/products/mem-block-8/` | `https://dimension-eight-labs.github.io/mem-block-8/` | `github.com/Dimension-Eight-Labs/mem-block-8` |
+| M8TRX | `/products/m8trx/` | `https://dimension-eight-labs.github.io/dim8-m8trx-loyalty-card/` | `github.com/Dimension-Eight-Labs/dim8-m8trx-loyalty-card` |
 
 History: until 2026-11-12, Solitaire played at `rhaag71.github.io/klondike/`
 (the repo has since moved to the organization), and the other two appeared as
@@ -160,8 +163,10 @@ History: until 2026-11-12, Solitaire played at `rhaag71.github.io/klondike/`
 `dim8labs.com` was the custom domain of this repository's Pages site. That
 custom domain has been removed, so those URLs no longer serve the apps.
 
-Astro must still never emit `/model8-pinball/` or `/mem-block-8/`, and no
-page may link to the retired URLs; the validator enforces both.
+Astro must still never emit `/model8-pinball/`, `/mem-block-8/` or
+`/dim8-m8trx-loyalty-card/`, and no page may link to the retired URLs; the
+validator enforces both. M8TRX was never served from `dim8labs.com`, so it
+has no redirect rule.
 
 Other external links: website examples link to `foodtruck.`, `repair.`,
 `lantern.`, and `ledger.dim8labs.com`; the Absurdly Accurate Clock and AAC
@@ -227,14 +232,14 @@ All in `src/components/SiteMetadata.astro`, fed by `SiteLayout` props.
 `scripts/validate-static-output.mjs` runs after `astro build` and fails the
 build if:
 
-- `dist/model8-pinball` or `dist/mem-block-8` exists;
+- `dist/model8-pinball`, `dist/mem-block-8` or `dist/dim8-m8trx-loyalty-card` exists;
 - `dist/apps`, `dist/website-examples` or `dist/portfolio/index.html` exists, or
   the sitemap contains a `/portfolio/`, `/apps/` or `/website-examples/` URL;
 - any generated HTML links (`href`/`content`) to one of those redirected routes,
   or to a retired PWA URL;
 - `robots.txt` does not advertise the production sitemap index;
 - the sitemap index/sitemaps are empty or contain non-`https://dim8labs.com` URLs;
-- `/`, `/work/`, `/products/`, `/services/`, `/about/`, or `/contact/` is missing from the sitemap;
+- `/`, `/work/`, `/products/`, `/products/m8trx/`, `/services/`, `/about/`, or `/contact/` is missing from the sitemap;
 - the placeholder redirect stub appears in the sitemap;
 - any sitemap URL falls under a protected PWA path;
 - `dist/404.html` is missing;
@@ -291,7 +296,7 @@ update its route lists together with the redirect rules.
 | `main` | The legacy hand-written site, still built by GitHub Pages at `https://dimension-eight-labs.github.io/` | No longer serves `dim8labs.com` and no longer carries the PWAs. Do not merge `production` into it or change its Pages settings without Rob's instruction |
 
 GitHub Pages settings on this repository (observed 2026-11-12): source `main`
-`/` (legacy build), **no custom domain**, HTTPS enforced. The three PWA
+`/` (legacy build), **no custom domain**, HTTPS enforced. The PWA
 project sites are served under `dimension-eight-labs.github.io` and do not
 depend on a custom domain. At the time of writing, Cloudflare DNS has no
 `dim8labs.com` A record (domain cutover in progress, handled by Rob).
