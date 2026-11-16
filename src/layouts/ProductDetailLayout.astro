@@ -2,14 +2,15 @@
 /*
  * Product detail shell (Design Pass 4).
  *
- *   black DetailHeader (Available, platform line, Play Now ↗, Source ↗)
+ *   black DetailHeader (Available, platform line, live-app action ↗ —
+ *   product.actionLabel, e.g. Play Now / Open App — and Source ↗)
  *   → display field: screenshot pair + product spec panel, then the page's
  *     own product-specific sections (slot), then PWA install steps
  *   → previous / next product, ← All products
  *   → footer
  *
  * Title, description, URLs, platform states and screenshots come from
- * src/data/products.ts, so Play Now / Source can never drift from the
+ * src/data/products.ts, so the live-app action / Source can never drift from the
  * Products page. playHref values are the published live URLs (GitHub Pages
  * project sites under dimension-eight-labs.github.io; AGENTS.md).
  * Availability language only: "Available", never development-state labels.
@@ -69,7 +70,7 @@ const productNavItems = products.map((item) => ({ slug: item.slug, title: item.t
         <PlatformLine platforms={product.platforms} />
       </Fragment>
       <Fragment slot="actions">
-        <a class="btn btn--primary" href={product.playHref} target="_blank" rel="noopener noreferrer" aria-label={`Play ${product.title} now (opens in a new tab)`}>Play Now ↗</a>
+        <a class="btn btn--primary" href={product.playHref} target="_blank" rel="noopener noreferrer" aria-label={`${product.actionLabel}: ${product.title} (opens in a new tab)`}>{product.actionLabel} ↗</a>
         <a class="btn" href={product.sourceHref} target="_blank" rel="noopener noreferrer" aria-label={`${product.title} source code on GitHub (opens in a new tab)`}>Source ↗</a>
       </Fragment>
     </DetailHeader>

@@ -11,6 +11,13 @@
  * (Web/PWA available; native iOS/Android planned for the three games).
  * M8TRX lists Web/PWA only: no native release is planned or claimed for it.
  *
+ * actionLabel is the visible text of the primary live-product CTA (the link
+ * to playHref). It is explicit per product rather than inferred from names or
+ * categories: games use "Play Now", utility apps such as M8TRX use "Open App",
+ * and a future product can supply another label without touching the shared
+ * renderers (ProductCard, ProductPanel, ProductDetailLayout). Renderers add
+ * their own arrow glyph and build the accessible name from this value.
+ *
  * playHref values are the published live URLs: every PWA is a GitHub Pages
  * project site under https://dimension-eight-labs.github.io/. This site must
  * never generate /model8-pinball/, /mem-block-8/ or /dim8-m8trx-loyalty-card/
@@ -47,6 +54,8 @@ export interface Product {
   features: string[];
   platforms: PlatformState[];
   detailHref: string;
+  /** Visible primary-CTA text for the live app, e.g. "Play Now" or "Open App". */
+  actionLabel: string;
   playHref: string;
   sourceHref: string;
   /** Single cropped image for the Home teaser card. */
@@ -76,6 +85,7 @@ export const products: Product[] = [
     ],
     platforms: standardPlatforms,
     detailHref: "/products/solitaire/",
+    actionLabel: "Play Now",
     playHref: "https://dimension-eight-labs.github.io/klondike/",
     sourceHref: "https://github.com/Dimension-Eight-Labs/klondike",
     cardImage: { src: "/images/mobile-apps/solitaire-klondike/dim8-theme-dark.JPEG", width: 1170, height: 2124 },
@@ -110,6 +120,7 @@ export const products: Product[] = [
     ],
     platforms: standardPlatforms,
     detailHref: "/products/model-8-pinball/",
+    actionLabel: "Play Now",
     playHref: "https://dimension-eight-labs.github.io/model8-pinball/",
     sourceHref: "https://github.com/Dimension-Eight-Labs/model8-pinball",
     cardImage: { src: "/images/mobile-apps/model-8-pinball/model-8-pinball-startScreen.jpg", width: 1170, height: 2391 },
@@ -146,6 +157,7 @@ export const products: Product[] = [
     ],
     platforms: standardPlatforms,
     detailHref: "/products/mem-block-8/",
+    actionLabel: "Play Now",
     playHref: "https://dimension-eight-labs.github.io/mem-block-8/",
     sourceHref: "https://github.com/Dimension-Eight-Labs/mem-block-8",
     // Start screen, cropped to its title block for the Home card.
@@ -189,6 +201,7 @@ export const products: Product[] = [
     // Web/PWA only: M8TRX has no planned native release to list.
     platforms: [{ name: "Web / PWA", state: "available" }],
     detailHref: "/products/m8trx/",
+    actionLabel: "Open App",
     playHref: "https://dimension-eight-labs.github.io/dim8-m8trx-loyalty-card/",
     sourceHref: "https://github.com/Dimension-Eight-Labs/dim8-m8trx-loyalty-card",
     // 390 × 844 screenshots supplied by the M8TRX project, kept full-frame so

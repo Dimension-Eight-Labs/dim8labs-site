@@ -2,7 +2,8 @@
 /*
  * Product panel (Products page). One full-width panel per product, always
  * screenshots-left / copy-right (stacked on narrow screens). Screenshots are
- * shown whole at phone proportions. Play Now is the primary action; Details
+ * shown whole at phone proportions. The live-app action (product.actionLabel,
+ * e.g. "Play Now" / "Open App") is the primary action; Details
  * and Source are secondary. Availability uses public language only.
  * Styles: .product-panel and .platform-line in public/css/system.css.
  */
@@ -35,7 +36,7 @@ const id = `product-${product.slug}`;
     </ul>
     <PlatformLine platforms={product.platforms} />
     <div class="product-panel__actions">
-      <a class="btn btn--primary" href={product.playHref} target="_blank" rel="noopener noreferrer" aria-label={`Play ${product.title} now (opens in a new tab)`}>Play Now ↗</a>
+      <a class="btn btn--primary" href={product.playHref} target="_blank" rel="noopener noreferrer" aria-label={`${product.actionLabel}: ${product.title} (opens in a new tab)`}>{product.actionLabel} ↗</a>
       <a class="dim8-link" href={product.detailHref} aria-label={`${product.title} details`}>Details →</a>
       <a class="dim8-link" href={product.sourceHref} target="_blank" rel="noopener noreferrer" aria-label={`${product.title} source code on GitHub (opens in a new tab)`}>Source ↗</a>
     </div>

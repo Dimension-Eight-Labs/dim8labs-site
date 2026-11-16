@@ -2,9 +2,10 @@
 /*
  * Product card (Home "From the lab" now; the /products/ listing in Phase 2).
  *
- * Two independent actions — details on this site and Play Now on the
- * product's own deployment — so the card is not a single stretched link.
- * Play URLs come from src/data/products.ts (live GitHub Pages PWA URLs).
+ * Two independent actions — details on this site and the live-app action
+ * (actionLabel, e.g. "Play Now" / "Open App") on the product's own
+ * deployment — so the card is not a single stretched link. Live URLs and
+ * action labels come from src/data/products.ts (live GitHub Pages PWA URLs).
  */
 interface Props {
   title: string;
@@ -13,11 +14,15 @@ interface Props {
   status: { label: string; state: "available" | "development" | "planned" };
   detailHref: string;
   playHref?: string;
+  /** Visible text of the live-app link; required whenever playHref is set. */
+  actionLabel?: string;
   // position: optional object-position for the cropped screenshot (default: top).
   image: { src: string; width: number; height: number; alt: string; position?: string };
 }
 
-const { title, summary, platform, status, detailHref, playHref, image } = Astro.props;
+const { title, summary, platform, status, detailHref, playHref, actionLabel, image } = Astro.props;
+// Fail the build rather than fall back to a guessed label for a live link.
+if (playHref && !actionLabel) throw new Error(`ProductCard: "${title}" has playHref but no actionLabel`);
 ---
 
 <article class="product-card">
@@ -34,7 +39,7 @@ const { title, summary, platform, status, detailHref, playHref, image } = Astro.
     <div class="product-card__actions">
       <a class="dim8-link" href={detailHref} aria-label={`${title} details`}>Details →</a>
       {playHref && (
-        <a class="dim8-link" href={playHref} target="_blank" rel="noopener noreferrer" aria-label={`Play ${title} now (opens in a new tab)`}>Play Now →</a>
+        <a class="dim8-link" href={playHref} target="_blank" rel="noopener noreferrer" aria-label={`${actionLabel}: ${title} (opens in a new tab)`}>{actionLabel} →</a>
       )}
     </div>
   </div>

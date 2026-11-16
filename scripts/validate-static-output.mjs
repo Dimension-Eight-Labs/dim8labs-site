@@ -94,22 +94,65 @@ if (sitemapUrls.some((url) => url.includes("/portfolio/projects/placeholder/")))
 }
 
 // Detail pages (Design Pass 4): every case study and product detail page
-// must exist, products must keep their published Play Now / Source URLs,
-// and public product pages must not show development-state labels.
+// must exist, products must keep their published live / Source URLs, and
+// public product pages must not show development-state labels.
+// actionLabel mirrors src/data/products.ts: games say "Play Now", utility
+// apps (M8TRX) say "Open App". Checked wherever the primary live-product CTA
+// renders: Home cards, /products/ panels and each detail page header.
 const productDetails = {
-  "products/solitaire": ["https://dimension-eight-labs.github.io/klondike/", "https://github.com/Dimension-Eight-Labs/klondike"],
-  "products/model-8-pinball": ["https://dimension-eight-labs.github.io/model8-pinball/", "https://github.com/Dimension-Eight-Labs/model8-pinball"],
-  "products/mem-block-8": ["https://dimension-eight-labs.github.io/mem-block-8/", "https://github.com/Dimension-Eight-Labs/mem-block-8"],
-  "products/m8trx": [
-    "https://dimension-eight-labs.github.io/dim8-m8trx-loyalty-card/",
-    "https://github.com/Dimension-Eight-Labs/dim8-m8trx-loyalty-card",
-  ],
+  "products/solitaire": {
+    live: "https://dimension-eight-labs.github.io/klondike/",
+    source: "https://github.com/Dimension-Eight-Labs/klondike",
+    actionLabel: "Play Now",
+  },
+  "products/model-8-pinball": {
+    live: "https://dimension-eight-labs.github.io/model8-pinball/",
+    source: "https://github.com/Dimension-Eight-Labs/model8-pinball",
+    actionLabel: "Play Now",
+  },
+  "products/mem-block-8": {
+    live: "https://dimension-eight-labs.github.io/mem-block-8/",
+    source: "https://github.com/Dimension-Eight-Labs/mem-block-8",
+    actionLabel: "Play Now",
+  },
+  "products/m8trx": {
+    live: "https://dimension-eight-labs.github.io/dim8-m8trx-loyalty-card/",
+    source: "https://github.com/Dimension-Eight-Labs/dim8-m8trx-loyalty-card",
+    actionLabel: "Open App",
+  },
 };
-for (const [path, urls] of Object.entries(productDetails)) {
+const actionLabels = [...new Set(Object.values(productDetails).map((product) => product.actionLabel))];
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Every <a> pointing at the product's live URL must show exactly the expected
+// label (plus the renderer's arrow) and no other product's label. The only
+// exemption is the install steps' plain-URL link (InstallTabs), whose visible
+// text is the URL itself rather than a CTA. At least one CTA must remain.
+function checkLiveActions(html, page, { live, actionLabel }) {
+  const urlText = live.replace(/^https:\/\//, "");
+  const anchors = [...html.matchAll(new RegExp(`<a\\b[^>]*href="${escapeRegExp(live)}"[^>]*>([\\s\\S]*?)</a>`, "g"))]
+    .filter(([, text]) => text.replace(/<[^>]+>/g, "").trim() !== urlText);
+  if (!anchors.length) throw new Error(`${page} has no live-app CTA for ${live}`);
+  for (const [anchor, text] of anchors) {
+    const visible = text.replace(/<[^>]+>/g, "").trim();
+    if (!new RegExp(`^${escapeRegExp(actionLabel)} [→↗]$`).test(visible)) {
+      throw new Error(`${page} live link ${live} reads "${visible}", expected "${actionLabel}"`);
+    }
+    const ariaLabel = anchor.match(/aria-label="([^"]*)"/)?.[1] ?? "";
+    if (actionLabels.some((label) => label !== actionLabel && ariaLabel.includes(label))) {
+      throw new Error(`${page} live link ${live} has a mismatched accessible label "${ariaLabel}"`);
+    }
+  }
+}
+const productsListing = await readFile(resolve("dist", "products/index.html"), "utf8");
+for (const [path, product] of Object.entries(productDetails)) {
   const html = await readFile(resolve("dist", path, "index.html"), "utf8");
-  for (const url of urls) {
+  for (const url of [product.live, product.source]) {
     if (!html.includes(`href="${url}"`)) throw new Error(`/${path}/ is missing its published link ${url}`);
   }
+  checkLiveActions(html, `/${path}/`, product);
+  checkLiveActions(home, "Home", product);
+  checkLiveActions(productsListing, "/products/", product);
+  if (!productsListing.includes(`href="${product.source}"`)) throw new Error(`/products/ is missing ${product.source}`);
   if (/in development|\bbeta\b|\bpreview\b|\bprototype\b/i.test(html.replace(/<[^>]+>/g, " "))) {
     throw new Error(`/${path}/ shows a development-state label.`);
   }
