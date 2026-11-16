@@ -15,3 +15,5 @@ dist/
 # Raw screenshot handoffs from product projects (sources for the optimized
 # assets under public/images/; never committed)
 image-sources/
+
+.ai/
