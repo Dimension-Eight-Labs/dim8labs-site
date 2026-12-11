@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/validate-static-output.mjs",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "node --test \"scripts/test/*.test.mjs\""
   },
   "devDependencies": {
     "astro": "7.4.2"

@@ -139,7 +139,8 @@ an HTTP 404 for unknown paths.
 
 Static files also published: `/images/…` (including
 `/images/document-assets/Rob_Haag_Resume.pdf` and
-`/images/interactive-diagrams/*.html`), `/css/…`, `/js/…`, `/robots.txt`,
+`/images/interactive-diagrams/*.html`, which are noindex supporting assets;
+see Metadata and SEO), `/css/…`, `/js/…`, `/robots.txt`,
 `/sitemap-index.xml`, `/sitemap-0.xml`, favicons.
 
 ### Live PWAs (independently hosted, NOT owned by this site)
@@ -220,10 +221,34 @@ All in `src/components/SiteMetadata.astro`, fed by `SiteLayout` props.
   and `WebSite` (publisher → Organization). Omitted on `noIndex` pages.
 - **Icons:** favicon-32x32.png, favicon.ico, apple-touch-icon.png.
 - **Sitemap:** official `@astrojs/sitemap` integration generates
-  `dist/sitemap-index.xml` → `dist/sitemap-0.xml` (11 URLs in the current
-  build). A `<link rel="sitemap">` is emitted on every page.
+  `dist/sitemap-index.xml` → `dist/sitemap-0.xml` from Astro's route list
+  (13 URLs as of 2026-12-11; the count is not fixed and is not hard-coded
+  anywhere). A `<link rel="sitemap">` is emitted on every page.
   The placeholder redirect stub is excluded by the sitemap `filter` in
-  `astro.config.mjs` (the validator enforces it).
+  `astro.config.mjs`; `404.html` is not listed by the integration.
+- **Indexing policy.** The validator inventories every generated `.html` file
+  in `dist/` independently of the sitemap and classifies it by route only,
+  using `defaultPolicy` in `scripts/lib/site-coverage.mjs`:
+
+  | Class | Which files | Requirements |
+  | --- | --- | --- |
+  | Application page | Every generated `…/index.html` route not listed below (all current and future Home, Work, case-study, product, service or article pages) | No robots/googlebot `noindex` anywhere in the active document; exactly one canonical in the effective `<head>`, equal to `https://dim8labs.com<route>`; listed in the sitemap exactly once; reachable from Home through real `<a href>` links (not in scripts, templates, raw text or attribute values; not `rel=nofollow`; not on a page with robots/googlebot `nofollow`/`none`) between application pages; not disallowed by `robots.txt` for Googlebot (its own group, else `*`) or for `*` |
+  | Intentional exclusion | `policy.excludedRoutes`, each with a reason: `/404.html`, `/portfolio/projects/placeholder/` | Must carry `<meta name="robots" content="noindex">` (or `none`) in the effective `<head>`; must not be in the sitemap; must not be disallowed by `robots.txt` (the noindex must stay readable); an entry whose file is no longer generated is reported as stale |
+  | Supporting HTML asset | Standalone HTML under `policy.supportingAssetPrefixes` (`/images/`), copied verbatim from `public/`; currently the two `/images/interactive-diagrams/*.html` diagrams linked from case studies | Must carry `<meta name="robots" content="noindex">` in its effective `<head>` (a googlebot-only, body, script or template copy does not count; `nofollow` is not required); must not be in the sitemap; must not be disallowed by `robots.txt` |
+
+  Any other generated HTML (a non-`index.html` file outside `/images/`) is an
+  error. An application page that gains `noindex` or loses its canonical is
+  reported, never reclassified as excluded: exclusions are explicit policy
+  entries, not inferred from page markup. New standalone HTML under
+  `public/images/` must carry the noindex meta; a new intentionally
+  non-indexed page must be added to `excludedRoutes` with its reason.
+
+  HTML is read with a small spec-following tokenizer in the same module
+  (quoted attributes, comments, raw-text elements, `<template>`, effective
+  head); sitemaps are parsed as XML with the already-installed `sax`
+  package (sitemaps.org 0.9 roots and namespace, `<loc>` only inside real
+  `<sitemap>`/`<url>` entries, malformed XML fails). Child sitemaps must be
+  top-level `https://dim8labs.com/<name>.xml` files.
 - **robots.txt:** allow all; `Sitemap: https://dim8labs.com/sitemap-index.xml`.
 - **404:** `src/pages/404.astro` → `dist/404.html`, noindex, links to Work and Products. (The current Amplify catch-all serves Home instead; see Hosting.)
 
@@ -243,8 +268,24 @@ build if:
 - the placeholder redirect stub appears in the sitemap;
 - any sitemap URL falls under a protected PWA path;
 - `dist/404.html` is missing;
+- the site coverage audit (`scripts/lib/site-coverage.mjs`, policy above)
+  finds any problem: an application page missing from the sitemap, listed
+  twice, marked noindex, without exactly one correct self canonical in its
+  head, disallowed by `robots.txt` (Googlebot or `*`), or unreachable from
+  Home; a malformed or structurally invalid sitemap index or child sitemap,
+  or a child sitemap location outside the site root; a sitemap URL that is
+  not a generated application page (unknown, redirected, excluded or a
+  supporting asset) or not in canonical form (`https://dim8labs.com`, trailing
+  slash, no query/fragment); an excluded route or supporting asset without
+  head noindex, or blocked by `robots.txt`; unclassified generated HTML; a stale exclusion; or a static
+  `src/pages` route that produced no HTML;
 - Home (`dist/index.html`) lacks the intro guard, overlay, or `#main-content`,
   or redirects to `/portfolio/`.
+
+The audit is covered by focused negative regression tests on tiny synthetic
+fixtures: `npm test` (`node --test "scripts/test/*.test.mjs"`, Node built-ins
+plus the installed `sax`; fixtures are created under `$TMPDIR` and removed after each test).
+Evidence for its introduction: `docs/sitemap-coverage-audit.md`.
 
 It does not test the Amplify redirects themselves (they exist only on the
 host); check them with `curl -I` after deploying. When routes are renamed,

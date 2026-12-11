@@ -1,5 +1,6 @@
 import { access, readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { auditSite } from "./lib/site-coverage.mjs";
 
 const protectedPaths = ["model8-pinball", "mem-block-8", "dim8-m8trx-loyalty-card"];
 for (const path of protectedPaths) {
@@ -182,4 +183,17 @@ for (const slug of ["absurdly-accurate-clock", "aac-time-bridge", "bathroom-cloc
 }
 
 await access(resolve("dist/404.html"));
-console.log(`Validated ${sitemapUrls.length} sitemap URLs across ${sitemapPaths.length} sitemap file(s).`);
+
+// Complete sitemap coverage, canonical consistency, indexability and
+// reachability from Home (scripts/lib/site-coverage.mjs). The generated HTML
+// is inventoried independently of the sitemap; no fixed route list or count.
+const coverage = await auditSite({ distDir: "dist", pagesDir: "src/pages" });
+if (coverage.errors.length) {
+  throw new Error(`Site coverage audit failed (${coverage.errors.length}):\n- ${coverage.errors.join("\n- ")}`);
+}
+const { summary } = coverage;
+console.log(
+  `Validated ${sitemapUrls.length} sitemap URLs across ${sitemapPaths.length} sitemap file(s); ` +
+    `${summary.applicationPages} application pages indexable, canonical, listed once and reachable from Home ` +
+    `(${summary.htmlFiles} HTML files, ${summary.staticSourceRoutes} static source routes).`,
+);
